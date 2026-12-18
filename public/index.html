@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Time calculator</title>
+<meta name="claude:search" content="A calculator made for time. Add, subtract, multiply and divide hours, minutes and seconds, or find the span between two clock times, including overnight. Round glass keys in grey and amber on black or white, in the style of a phone calculator, with a live result, a 24-hour bar, unit conversions and history. Also: hours calculator, time duration calculator, timesheet calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Time">
+<style>
+@font-face{font-family:InterVar;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--out:light-dark(#e9e9ee,#131315);--ink:light-dark(#000,#fff);--dim:light-dark(#66666b,#a0a0a7);--num:light-dark(#ebebef,#434345);--fn:light-dark(#d3d3d9,#6b6b6f);--op:light-dark(#ff9f00,#ffb300);--line:light-dark(#0002,#fff2);--say:light-dark(#a85200,#ffb300);--track:light-dark(#e4e4e9,#2a2a2c);
+--r1:light-dark(#fff,#ffffff70);--r2:light-dark(#0000001a,#ffffff1c);--glow:light-dark(#fff,#ffffff80);--sheet:light-dark(#ffffffb8,#2a2a2ea6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.3 -apple-system,BlinkMacSystemFont,InterVar,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden;container-type:size}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{--g:12px;--w:min(100cqw,402px);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--h:100cqh;--fix:382px;
+--k:max(34px,min((var(--w) - 40px - 3*var(--g))/4,(var(--h) - var(--fix) - var(--top) - var(--bot))/5));
+position:relative;width:var(--w);height:100%;margin:auto;padding:calc(8px + var(--top)) 20px calc(16px + var(--bot));display:flex;flex-direction:column;overflow:clip;background:var(--bg)}
+@container (min-width:560px) and (min-height:600px){main{--h:min(100cqh - 32px,830px);height:var(--h);position:absolute;inset:0;border-radius:48px;box-shadow:0 0 0 1px var(--line),0 30px 80px #0003}body::before{content:"";position:absolute;inset:0;background:var(--out)}}
+@container (max-height:600px){main{--fix:330px}#day{display:none}}
+/* Glass: a translucent body, a rim that catches light top-left and bottom-right, and light that follows the finger. */
+.gl{--f:var(--num);position:relative;border:1px solid transparent;border-radius:999px;overflow:hidden;
+background:linear-gradient(160deg,light-dark(#fff9,#ffffff12),transparent 45%) padding-box,linear-gradient(var(--f),var(--f)) padding-box,linear-gradient(135deg,var(--r1),var(--r2) 32%,var(--r2) 66%,var(--r1)) border-box,linear-gradient(var(--f),var(--f)) border-box;
+box-shadow:light-dark(0 1px 3px #0000001f,0 0 0 #0000);transition:transform .45s cubic-bezier(.2,1.7,.4,1),background-color .2s}
+.gl::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),var(--glow),transparent 75%);opacity:0;transition:opacity .5s}
+.gl:active,.gl.hit{transform:scale(1.07);transition-duration:.09s;z-index:1}
+.gl:active::after,.gl.hit::after{opacity:1;transition-duration:.04s}
+header{display:flex;justify-content:space-between;align-items:center;height:44px;flex:none}
+h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
+.ic{width:44px;height:44px;display:grid;place-items:center}
+.ic svg{width:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+#scr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;min-height:152px;padding:0 4px}
+#top{color:var(--dim);font-size:20px;height:28px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#big{display:block;width:100%;font-weight:400;font-size:72px;height:80px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;letter-spacing:-.035em}
+#big::-webkit-scrollbar,#top::-webkit-scrollbar,#sub::-webkit-scrollbar{display:none}
+#big i{font-style:normal;font-size:.5em;font-weight:500;margin:0 .32em 0 .08em;letter-spacing:0}
+#top i,#sub i,#list i{font-style:normal;font-size:.85em;margin:0 .3em 0 .06em}
+#big i:last-child,#sub i:last-child,#top i:last-child,#list i:last-child{margin-right:0}
+#big b{font-weight:500;color:var(--say);margin:0 .2em}#top b,#list b{font-weight:500;margin:0 .35em}
+#big.pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(24px) scale(.82);transform-origin:100% 100%;opacity:.2}}
+#big.no{animation:no .32s}@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+#sub{height:44px;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;color:var(--dim);font-size:19px;white-space:nowrap}
+#sub>:first-child{margin-left:auto}
+#sub button{flex:none;height:34px;padding:0 12px;color:var(--ink);font-size:15px;font-weight:500}
+#sub .say{color:var(--say);font-size:16px;white-space:normal}#sub small{font-size:15px}
+#day{flex:none;margin:6px 4px 16px;color:var(--dim);font-size:13px}
+#bar{position:relative;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+#bar u{position:absolute;inset-block:0;background:var(--op);border-radius:4px;transition:left .35s,width .35s}
+#hrs{display:flex;justify-content:space-between;margin-top:5px;line-height:17px}
+#units,#keys{flex:none;display:grid;gap:var(--g);width:100%}
+#units{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+#units button{height:44px;font-size:17px;font-weight:600}
+#keys{grid-template-columns:repeat(4,var(--k));justify-content:space-between}
+#keys button{width:var(--k);height:var(--k);font-size:calc(var(--k)*.43);font-weight:600;line-height:1;display:grid;place-items:center}
+#keys .f{--f:var(--fn)}#keys [data-k=AC]{font-size:calc(var(--k)*.34)}
+#keys .o{--f:var(--op);--r1:light-dark(#ffd68a,#ffe566);--r2:light-dark(#ffb53d,#ffc21f);color:#fff}
+#keys .o.on{--f:#fff;color:#e08600}
+:is(#keys,#units) .off span{opacity:.3}
+:is(#keys,#units) span{transition:opacity .2s}
+#keys svg{width:calc(var(--k)*.56);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block}
+#keys .f svg{width:calc(var(--k)*.44);stroke-width:2.2}
+#hist{position:absolute;inset:calc(60px + var(--top)) 8px 8px;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--line);box-shadow:inset 1px 1px 1px var(--r1),0 20px 60px #0005;border-radius:38px;display:flex;flex-direction:column;padding:12px 16px 0;transform:translateY(104%);visibility:hidden;transition:transform .5s cubic-bezier(.25,1.12,.4,1),visibility .5s}
+#hist.open{transform:none;visibility:visible}
+#hist header button{height:44px;padding:0 17px;font-size:16px;font-weight:600;--f:light-dark(#fff8,#fff2)}#hist h2{font-size:17px;font-weight:600;margin:0}
+#list{flex:1;overflow-y:auto;margin:8px 0 0;padding:0 0 16px;list-style:none}
+#list button{width:100%;text-align:right;padding:13px 6px;border-bottom:1px solid var(--line);font-size:28px;letter-spacing:-.02em;overflow-wrap:anywhere}
+#list small{display:block;color:light-dark(#4c4c50,#c4c4ca);font-size:16px;letter-spacing:0}
+#list p{text-align:center;margin-top:30%}
+</style>
+<main>
+<header><button class="ic gl" id="hb" aria-label="History"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><h1 id="ttl">Time</h1><button class="ic gl" id="cp" aria-label="Copy result"><svg viewBox="0 0 24 24" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H7a3 3 0 0 0-3 3v9a2 2 0 0 0 1 1.7"/></svg></button></header>
+<section id="scr"><div id="top"></div><div id="big"></div><div id="sub" aria-live="polite"></div></section>
+<div id="day"><div id="bar" role="img" aria-label="24-hour bar"></div><div id="hrs"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
+<div id="units"></div>
+<div id="keys"></div>
+<section id="hist" aria-label="History" inert><header><button class="gl" id="clr">Clear</button><h2>History</h2><button class="gl" id="done">Done</button></header><ul id="list"></ul></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),DAY=86400,U={d:86400,h:3600,m:60,s:1},OPS='→÷×−+';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- time maths ----------
+   A value is {k:'dur'|'time'|'num', n, span?}. dur and time count seconds.
+   span = {from,len} is the stretch of the day drawn on the bar. */
+const bad=m=>{throw new Error(m)};
+function parse(t){
+  if(t.v)return t.v;
+  const s=t.s;
+  if(s.includes(':')){const[h,m,c]=s.split(':').map(x=>+x||0);return{k:h>23?'dur':'time',n:h*3600+m*60+(c||0)}}
+  if(/[dhms]/.test(s)){
+    let n=0,last='';
+    for(const[,x,u]of s.matchAll(/([\d.]+)([dhms]?)/g)){const w=u||{d:'h',h:'m',m:'s'}[last];n+=(+x||0)*U[w];last=w}
+    return{k:'dur',n}
+  }
+  return{k:'num',n:+s||0}
+}
+// Readings: the same typed value can be a clock time or a length, depending on where it stands.
+// The first value decides; whatever is added to it, taken off it or scaled is a length.
+const len=(v,note)=>{
+  if(v.k==='num'){note.push(`${+v.n.toFixed(6)} as minutes`);return{k:'dur',n:v.n*60}}
+  if(v.k==='time'){note.push(`${hm(v.n)} as ${dur(v.n)}`);return{k:'dur',n:v.n}}
+  return v};
+const clock=(v,note)=>{
+  if(v.k==='time')return v;
+  const n=v.k==='num'?v.n*3600:v.n;
+  if(n<0||n>=DAY)bad('Clock times run from 0:00 to 23:59');
+  note.push(`${show(v)} as ${hm(n)}`);return{k:'time',n}};
+function apply(a,o,b,note){
+  if(o==='→'){a=clock(a,note);b=clock(b,note);const len=(((b.n-a.n)%DAY)+DAY)%DAY;return{k:'dur',n:len,span:{from:a.n,len}}}
+  if(o==='×'){
+    if(a.k==='time')a=len(a,note);if(b.k==='time')b=len(b,note);
+    if(a.k==='dur'&&b.k==='dur')bad('Multiply by a plain number');
+    return{k:a.k==='dur'||b.k==='dur'?'dur':'num',n:a.n*b.n}}
+  if(o==='÷'){
+    if(a.k==='time')a=len(a,note);if(b.k==='time')b=len(b,note);
+    if(!b.n)bad('Can’t divide by zero');
+    if(a.k==='num'&&b.k==='dur')a=len(a,note);
+    return{k:a.k==='dur'&&b.k==='num'?'dur':'num',n:a.n/b.n}}
+  if(a.k==='num'&&b.k==='num')return{k:'num',n:o==='+'?a.n+b.n:a.n-b.n};
+  if(a.k==='time'&&b.k==='time'&&o==='−')return{k:'dur',n:a.n-b.n,span:{from:b.n,len:a.n-b.n}};
+  if(a.k!=='time')a=len(a,note);
+  b=len(b,note);
+  const n=o==='+'?a.n+b.n:a.n-b.n;
+  return{k:a.k,n,span:a.k==='time'?{from:Math.min(a.n,n),len:Math.abs(b.n)}:undefined}
+}
+function calc(tk){
+  const note=[];let x=tk.map(t=>t.o||parse(t));
+  if(typeof x.at(-1)==='string')x.pop();
+  for(const set of['→','×÷','+−'])for(let i=1;i<x.length;)
+    if(set.includes(x[i]))x.splice(i-1,3,apply(x[i-1],x[i],x[i+1],note));else i+=2;
+  if(x[0]&&!Number.isFinite(x[0].n))bad('That’s too large');
+  return{v:x[0],note:note[0]}
+}
+
+/* ---------- formatting (plain text; units are styled by deco) ---------- */
+const nf=(n,d=2)=>n.toLocaleString('en-US',{maximumFractionDigits:d}).replace('-','−');
+const p2=n=>String(n).padStart(2,'0');
+function dur(n,days){
+  const g=n<0?'−':'';n=Math.round(Math.abs(n)*100)/100;
+  const d=days?Math.floor(n/DAY):0;n-=d*DAY;
+  const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=Math.round((n%60)*100)/100;
+  return g+([d&&nf(d)+'d',h&&nf(h)+'h',m&&m+'m',s&&s+'s'].filter(Boolean).join(' ')||'0m')
+}
+function hm(n){n=Math.round(n);n=((n%DAY)+DAY)%DAY;const s=n%60;return p2(Math.floor(n/3600))+':'+p2(Math.floor(n%3600/60))+(s?':'+p2(s):'')}
+const show=v=>v.k==='dur'?dur(v.n):v.k==='time'?hm(v.n):nf(v.n,8);
+const tok=t=>t.o?` ${t.o} `:t.v?show(t.v):t.s.replace(/([dhms])(?=.)/g,'$1 ');
+const expr=tk=>tk.map(tok).join('');
+const deco=s=>s.replace(/[dhms]/g,'<i>$&</i>').replace(/ ([→÷×−+]) /g,'<b>$1</b>').replace(/<\/i> /g,'</i>');
+
+/* ---------- state ---------- */
+let tk=[],res=null,hist=store.get('timecalc.history')||[],msg='',tmr,rep=null;
+const last=()=>tk.at(-1),cur=()=>last()&&last().s!==undefined?last().s:'';
+const tail=()=>/[\d.]*$/.exec(cur())[0];
+// Why a key can't be used right now; '' means it can.
+function why(k){
+  const s=res?'':cur(),time=s.includes(':'),t=res?'':tail();
+  if(/\d/.test(k)){
+    if(!res&&last()?.v)return'';
+    if(time){const g=s.split(':').at(-1);return g.length>1?'That time is complete':''}
+    if(s.endsWith('s'))return'Seconds are the last unit';
+    return t.length>8?'That’s enough digits':''}
+  if(k==='.')return time?'Clock times take no decimals':t.includes('.')?'Already a decimal':s.endsWith('s')?'Seconds are the last unit':'';
+  if(U[k]){
+    if(time)return k==='h'&&/^\d+:\d\d$/.test(s)?'':'Tap hr to make this a length';
+    if(!/\d/.test(t))return'Type a number first';
+    const u=/[dhms](?=[\d.]*$)/.exec(s);return u&&U[u[0]]<=U[k]?'Go from large units to small':''}
+  if(k===':'){
+    if(/^\d{1,2}$/.test(s))return'';
+    if(/^\d{3,4}$/.test(s))return+s.slice(-2)<60?'':'Minutes go up to 59';
+    return/^\d+:\d\d$/.test(s)?'':'Type the hour first'}
+  if(OPS.includes(k))return tk.length?'':'Type a time first';
+  if(k==='=')return tk.filter(t=>!t.o).length>1||res&&rep?'':'Nothing to work out yet';
+  if(k==='⌫'||k==='AC')return tk.length?'':'Already clear';
+  return''
+}
+function say(m){msg=m;clearTimeout(tmr);tmr=setTimeout(()=>{msg='';draw()},2200)}
+function bump(c){const b=$('big');b.classList.remove('pop','no');void b.offsetWidth;b.classList.add(c)}
+function press(k){
+  const b=document.querySelector(`[data-k="${k}"]`);
+  if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)}
+  const w=why(k);
+  if(w){say(w);draw();bump('no');try{navigator.vibrate?.([12,40,12])}catch{}return}
+  try{navigator.vibrate?.(8)}catch{}
+  msg='';
+  const add=c=>{if(res){tk=[];res=null}if(!last()||last().o)tk.push({s:''});else if(last().v)tk[tk.length-1]={s:''};const t=last();t.s=(t.s==='0'&&/\d/.test(c)?'':t.s)+c};
+  if(/\d/.test(k))add(!res&&cur().endsWith(':')&&k>5?'0'+k:k);
+  else if(k==='.')add(/\d/.test(res?'':tail())?'.':'0.');
+  else if(U[k]){if(!res&&cur().includes(':')){const[a,b]=cur().split(':');last().s=+b?`${+a}h${+b}m`:`${+a}h`}else add(k)}
+  else if(k===':'){if(/^\d{3,4}$/.test(cur()))last().s=cur().slice(0,-2)+':'+cur().slice(-2);else add(':')}
+  else if(k==='Now'){const d=new Date,s=p2(d.getHours())+':'+p2(d.getMinutes());if(res){tk=[];res=null}if(last()&&!last().o)tk.pop();tk.push({s})}
+  else if(OPS.includes(k)){if(res){tk=[{v:{k:res.k,n:res.n}}];res=null}if(last().o)tk.pop();tk.push({o:k})}
+  else if(k==='AC'){tk=[];res=null;rep=null}
+  else if(k==='⌫'){if(res)res=null;else{const t=last();if(t.s&&t.s.length>1)t.s=t.s.slice(0,-1);else tk.pop()}}
+  else if(k==='='){
+    const t=res?[{v:{k:res.k,n:res.n}},...rep]:last().o?tk.slice(0,-1):tk;
+    try{const r=calc(t);tk=t;rep=t.slice(-2);res=r.v;
+      hist.unshift({e:expr(t),r:show(res),v:{k:res.k,n:res.n}});hist.length=Math.min(hist.length,60);store.set('timecalc.history',hist);
+      draw();bump('pop');return save()
+    }catch(e){say(e.message);draw();bump('no');return}
+  }
+  draw();save()
+}
+const save=()=>store.set('timecalc.state',{tk,res,rep});
+
+/* ---------- drawing ---------- */
+function fit(){const b=$('big');let f=72;b.style.fontSize=f+'px';
+  if(b.scrollWidth>b.clientWidth)f=Math.max(32,Math.floor(f*b.clientWidth/b.scrollWidth)-1);
+  b.style.fontSize=f+'px';b.style.lineHeight='80px';b.scrollLeft=1e5;$('top').scrollLeft=1e5}
+function chips(v){
+  if(v.k==='dur')return[[nf(v.n/3600,3)+' hours'],[nf(v.n/60,2)+' min'],[nf(v.n)+' sec'],...(Math.abs(v.n)>=DAY?[[dur(v.n,1)]]:[])];
+  if(v.k==='time'){const o=Math.floor(Math.round(v.n)/DAY);return o?[[o===1?'Next day':o===-1?'Day before':`${o>0?'+':'−'}${Math.abs(o)} days`]]:[['Same day']]}
+  return[]
+}
+function bar(v){
+  let a=0,n=0;
+  if(v?.span){a=v.span.from;n=v.span.len;if(n<0){a+=n;n=-n}}
+  else if(v?.k==='dur')n=Math.abs(v.n);
+  else if(v?.k==='time'){a=v.n-450;n=900}
+  a=((a%DAY)+DAY)%DAY;n=Math.min(n,DAY);
+  const x=Math.min(n,DAY-a),r=(l,w)=>`left:${l/DAY*100}%;width:${w/DAY*100}%`;
+  const u=$('bar');if(!u.children.length)u.innerHTML='<u></u><u></u>';
+  u.children[0].style.cssText=r(a,x);u.children[1].style.cssText=r(0,n-x);
+}
+function draw(){
+  let live=null,err='';
+  if(!res&&tk.length)try{live=calc(tk)}catch(e){err=e.message}
+  const v=res||live?.v;
+  $('top').innerHTML=res?deco(expr(tk)):'';
+  $('big').innerHTML=deco(res?show(res):expr(tk).trimEnd()||'0')||'0';
+  if(!res&&last()?.o)$('big').innerHTML=deco(expr(tk));
+  const sub=$('sub');
+  if(msg)sub.innerHTML=`<span class="say">${msg}</span>`;
+  else if(res)sub.innerHTML=chips(res).map(([c])=>`<button class="gl" data-c="${c}">${c}</button>`).join('');
+  else if(err&&!last().o)sub.innerHTML=`<span class="say">${err}</span>`;
+  else if(live&&tk.length>1&&!last().o)sub.innerHTML=`<span>= ${deco(show(live.v))}</span>`+(live.note?`<small>${live.note}</small>`:'');
+  else sub.innerHTML='';
+  bar(v);
+  for(const b of keys){const k=b.dataset.k,off=!!why(k);b.classList.toggle('off',off);b.setAttribute('aria-disabled',off);b.classList.toggle('on',!res&&last()?.o===k)}
+  fit()
+}
+async function copy(s){try{await navigator.clipboard.writeText(s);say('Copied '+s)}catch{say('Copying isn’t allowed here')}draw()}
+
+/* ---------- keys ---------- */
+const svg=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const pic={'⌫':svg('M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5'),'→':svg('M4 12h16M14 6l6 6-6 6'),'÷':svg('M4 12h16M12 5.5v.01M12 18.5v.01'),'×':svg('M6 6l12 12M18 6 6 18'),'−':svg('M4 12h16'),'+':svg('M4 12h16M12 4v16'),'=':svg('M5 8.5h14M5 15.5h14'),h:'hr',m:'min',s:'sec'};
+const nm={h:'hours',m:'minutes',s:'seconds',':':'clock time','→':'until','÷':'divide','×':'multiply','−':'minus','+':'plus','=':'equals','⌫':'delete',AC:'all clear',Now:'current time'};
+const key=k=>`<button data-k="${k}" class="gl ${(OPS+'=').includes(k)&&k!=='→'?'o':/^[\d:.]$/.test(k)?'':'f'}" aria-label="${nm[k]||k}" title="${nm[k]||k}"><span>${pic[k]||k}</span></button>`;
+$('units').innerHTML=['h','m','s','Now'].map(key).join('');
+$('keys').innerHTML='AC ⌫ → ÷ 7 8 9 × 4 5 6 − 1 2 3 + : 0 . ='.split(' ').map(key).join('');
+const keys=[...document.querySelectorAll('[data-k]')];
+$('units').onclick=$('keys').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+// The glow starts where the finger lands.
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('.gl');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
+$('sub').onclick=e=>{const c=e.target.dataset.c;if(c)copy(c)};
+$('cp').onclick=()=>{let v=res;if(!v)try{v=calc(tk).v}catch{}v?copy(show(v)):(say('Nothing to copy yet'),draw())};
+const map={Enter:'=','=':'=',Backspace:'⌫',Delete:'AC',Escape:'AC','*':'×',x:'×','/':'÷','-':'−','>':'→',ArrowRight:'→',n:'Now',',':'.'};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey){if(e.key==='c'&&(e.metaKey||e.ctrlKey)&&!String(getSelection()))$('cp').click();return}
+  if($('hist').classList.contains('open')){if(e.key==='Escape')open(false);return}
+  if(e.key==='Enter'&&e.target.closest?.('header,#sub'))return;
+  const k=map[e.key]||(/^[\d.:+dhms]$/.test(e.key)?e.key:'');if(k){e.preventDefault();press(k)}});
+
+/* ---------- history ---------- */
+function open(on){
+  if(on)$('list').innerHTML=hist.map((h,i)=>`<li><button data-i="${i}"><small>${deco(h.e)}</small>${deco(h.r)}</button></li>`).join('')||'<p>Your calculations will appear here.</p>';
+  $('hist').classList.toggle('open',on);$('hist').inert=!on;$(on?'done':'hb').focus({preventScroll:true})}
+$('hb').onclick=()=>open(true);$('done').onclick=()=>open(false);
+$('clr').onclick=()=>{hist=[];store.set('timecalc.history',hist);open(true)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=hist[b.dataset.i].v;
+  // After an operator the old result fills the next slot; otherwise it starts a new sum.
+  if(res||!last()?.o)tk=[];res=null;tk.push({v});draw();save();open(false)};
+
+/* ---------- start ---------- */
+const ro=new ResizeObserver(fit);ro.observe($('scr'));
+const start=d=>{
+  const s=d?.tk?d:store.get('timecalc.state');
+  if(s?.tk){tk=s.tk;res=s.res;rep=s.rep}
+  else{tk=[{s:'22:30'},{o:'→'},{s:'6:45'}];res=calc(tk).v;rep=null;$('ttl').textContent='Example: a night’s sleep';addEventListener('click',()=>$('ttl').textContent='Time',{once:true});addEventListener('keydown',()=>$('ttl').textContent='Time',{once:true})}
+  draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tk,res,rep}));
+hot?.ready?hot.ready(start):start(hot?.data);
+// Offline use, only when the page runs on its own site.
+if(window.top===window&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}</script></body></html>
