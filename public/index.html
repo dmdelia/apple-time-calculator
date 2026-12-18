@@ -3,7 +3,8 @@
 <title>Time calculator</title>
 <meta name="claude:search" content="A calculator made for time. Add, subtract, multiply and divide hours, minutes and seconds, or find the span between two clock times, including overnight. Round glass keys in grey and amber on black or white, in the style of a phone calculator, with a live result, a 24-hour bar, unit conversions and history. Also: hours calculator, time duration calculator, timesheet calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Time">
 <style>
 @font-face{font-family:InterVar;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -12,17 +13,18 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.3 -apple-system,BlinkMacSystemFont,InterVar,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden;container-type:size}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.3 -apple-system,BlinkMacSystemFont,InterVar,sans-serif;--trk:-.03em;-webkit-font-smoothing:antialiased;overflow:hidden;container-type:size}
+@supports (font:-apple-system-body){body{--trk:-.01em}}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-main{--g:12px;--w:min(100cqw,402px);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--h:100cqh;--fix:382px;
+main{--g:12px;--w:min(100cqw,402px);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--h:100cqh;--fix:392px;
 --k:max(34px,min((var(--w) - 40px - 3*var(--g))/4,(var(--h) - var(--fix) - var(--top) - var(--bot))/5));
 position:relative;width:var(--w);height:100%;margin:auto;padding:calc(8px + var(--top)) 20px calc(16px + var(--bot));display:flex;flex-direction:column;overflow:clip;background:var(--bg)}
 @container (min-width:560px) and (min-height:600px){main{--h:min(100cqh - 32px,830px);height:var(--h);position:absolute;inset:0;border-radius:48px;box-shadow:0 0 0 1px var(--line),0 30px 80px #0003}body::before{content:"";position:absolute;inset:0;background:var(--out)}}
-@container (max-height:600px){main{--fix:330px}#day{display:none}}
+@container (max-height:600px){main{--fix:340px}#day{display:none}}
 /* Glass: a translucent body, a rim that catches light top-left and bottom-right, and light that follows the finger. */
 .gl{--f:var(--num);position:relative;border:1px solid transparent;border-radius:999px;overflow:hidden;
 background:linear-gradient(160deg,light-dark(#fff9,#ffffff12),transparent 45%) padding-box,linear-gradient(var(--f),var(--f)) padding-box,linear-gradient(135deg,var(--r1),var(--r2) 32%,var(--r2) 66%,var(--r1)) border-box,linear-gradient(var(--f),var(--f)) border-box;
@@ -34,14 +36,14 @@ header{display:flex;justify-content:space-between;align-items:center;height:44px
 h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 .ic{width:44px;height:44px;display:grid;place-items:center}
 .ic svg{width:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
-#scr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;min-height:152px;padding:0 4px}
+#scr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;min-height:162px;padding:0 4px}
 #top{color:var(--dim);font-size:20px;height:28px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-#big{display:block;width:100%;font-weight:400;font-size:72px;height:80px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;letter-spacing:-.035em}
+#big{display:block;width:100%;font-weight:300;font-size:80px;height:90px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;letter-spacing:var(--trk);font-kerning:normal}
 #big::-webkit-scrollbar,#top::-webkit-scrollbar,#sub::-webkit-scrollbar{display:none}
-#big i{font-style:normal;font-size:.5em;font-weight:500;margin:0 .32em 0 .08em;letter-spacing:0}
+#big i{font-style:normal;font-size:.5em;font-weight:400;margin:0 .36em 0 .07em;letter-spacing:0}
 #top i,#sub i,#list i{font-style:normal;font-size:.85em;margin:0 .3em 0 .06em}
 #big i:last-child,#sub i:last-child,#top i:last-child,#list i:last-child{margin-right:0}
-#big b{font-weight:500;color:var(--say);margin:0 .2em}#top b,#list b{font-weight:500;margin:0 .35em}
+#big b{font-weight:400;color:var(--say);margin:0 .16em}#top b,#list b{font-weight:500;margin:0 .35em}
 #big.pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(24px) scale(.82);transform-origin:100% 100%;opacity:.2}}
 #big.no{animation:no .32s}@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 #sub{height:44px;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;color:var(--dim);font-size:19px;white-space:nowrap}
@@ -54,9 +56,11 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 #hrs{display:flex;justify-content:space-between;margin-top:5px;line-height:17px}
 #units,#keys{flex:none;display:grid;gap:var(--g);width:100%}
 #units{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
-#units button{height:44px;font-size:17px;font-weight:600}
+#units .gl{display:grid;place-items:center;height:44px;font-size:17px;font-weight:600}
 #keys{grid-template-columns:repeat(4,var(--k));justify-content:space-between}
-#keys button{width:var(--k);height:var(--k);font-size:calc(var(--k)*.43);font-weight:600;line-height:1;display:grid;place-items:center}
+#keys .gl{width:var(--k);height:var(--k);font-size:calc(var(--k)*.43);font-weight:600;line-height:1;display:grid;place-items:center}
+.gl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer;touch-action:manipulation}
+[role=button]{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #keys .f{--f:var(--fn)}#keys [data-k=AC]{font-size:calc(var(--k)*.34)}
 #keys .o{--f:var(--op);--r1:light-dark(#ffd68a,#ffe566);--r2:light-dark(#ffb53d,#ffc21f);color:#fff}
 #keys .o.on{--f:#fff;color:#e08600}
@@ -68,7 +72,7 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 #hist.open{transform:none;visibility:visible}
 #hist header button{height:44px;padding:0 17px;font-size:16px;font-weight:600;--f:light-dark(#fff8,#fff2)}#hist h2{font-size:17px;font-weight:600;margin:0}
 #list{flex:1;overflow-y:auto;margin:8px 0 0;padding:0 0 16px;list-style:none}
-#list button{width:100%;text-align:right;padding:13px 6px;border-bottom:1px solid var(--line);font-size:28px;letter-spacing:-.02em;overflow-wrap:anywhere}
+#list button{width:100%;text-align:right;padding:13px 6px;border-bottom:1px solid var(--line);font-size:30px;font-weight:300;letter-spacing:-.02em;overflow-wrap:anywhere}
 #list small{display:block;color:light-dark(#4c4c50,#c4c4ca);font-size:16px;letter-spacing:0}
 #list p{text-align:center;margin-top:30%}
 </style>
@@ -208,9 +212,9 @@ function press(k){
 const save=()=>store.set('timecalc.state',{tk,res,rep});
 
 /* ---------- drawing ---------- */
-function fit(){const b=$('big');let f=72;b.style.fontSize=f+'px';
+function fit(){const b=$('big');let f=80;b.style.fontSize=f+'px';
   if(b.scrollWidth>b.clientWidth)f=Math.max(32,Math.floor(f*b.clientWidth/b.scrollWidth)-1);
-  b.style.fontSize=f+'px';b.style.lineHeight='80px';b.scrollLeft=1e5;$('top').scrollLeft=1e5}
+  b.style.fontSize=f+'px';b.style.lineHeight='90px';b.scrollLeft=1e5;$('top').scrollLeft=1e5}
 function chips(v){
   if(v.k==='dur')return[[nf(v.n/3600,3)+' hours'],[nf(v.n/60,2)+' min'],[nf(v.n)+' sec'],...(Math.abs(v.n)>=DAY?[[dur(v.n,1)]]:[])];
   if(v.k==='time'){const o=Math.floor(Math.round(v.n)/DAY);return o?[[o===1?'Next day':o===-1?'Day before':`${o>0?'+':'−'}${Math.abs(o)} days`]]:[['Same day']]}
@@ -249,11 +253,17 @@ async function copy(s){try{await navigator.clipboard.writeText(s);say('Copied '+
 const svg=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const pic={'⌫':svg('M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5'),'→':svg('M4 12h16M14 6l6 6-6 6'),'÷':svg('M4 12h16M12 5.5v.01M12 18.5v.01'),'×':svg('M6 6l12 12M18 6 6 18'),'−':svg('M4 12h16'),'+':svg('M4 12h16M12 4v16'),'=':svg('M5 8.5h14M5 15.5h14'),h:'hr',m:'min',s:'sec'};
 const nm={h:'hours',m:'minutes',s:'seconds',':':'clock time','→':'until','÷':'divide','×':'multiply','−':'minus','+':'plus','=':'equals','⌫':'delete',AC:'all clear',Now:'current time'};
-const key=k=>`<button data-k="${k}" class="gl ${(OPS+'=').includes(k)&&k!=='→'?'o':/^[\d:.]$/.test(k)?'':'f'}" aria-label="${nm[k]||k}" title="${nm[k]||k}"><span>${pic[k]||k}</span></button>`;
+// Haptics. Android has navigator.vibrate. iPhone (Safari 17.4+) only ticks when a finger lands on a
+// native switch, so there each key holds an invisible one. A switch can't sit inside a <button>,
+// so those keys are elements with the button role.
+const tick='switch' in HTMLInputElement.prototype&&navigator.maxTouchPoints>0;
+const el=tick?'div role="button" tabindex="0"':'button',sw=tick?'<input type="checkbox" switch tabindex="-1" aria-hidden="true">':'';
+const key=k=>`<${el} data-k="${k}" class="gl ${(OPS+'=').includes(k)&&k!=='→'?'o':/^[\d:.]$/.test(k)?'':'f'}" aria-label="${nm[k]||k}" title="${nm[k]||k}"><span>${pic[k]||k}</span>${sw}</${el.split(' ')[0]}>`;
 $('units').innerHTML=['h','m','s','Now'].map(key).join('');
 $('keys').innerHTML='AC ⌫ → ÷ 7 8 9 × 4 5 6 − 1 2 3 + : 0 . ='.split(' ').map(key).join('');
 const keys=[...document.querySelectorAll('[data-k]')];
-$('units').onclick=$('keys').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+$('units').onclick=$('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+addEventListener('touchstart',()=>{},{passive:true}); // lets :active work on iPhone
 // The glow starts where the finger lands.
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('.gl');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
 $('sub').onclick=e=>{const c=e.target.dataset.c;if(c)copy(c)};
@@ -263,6 +273,7 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey){if(e.key==='c'&&(e.metaKey||e.ctrlKey)&&!String(getSelection()))$('cp').click();return}
   if($('hist').classList.contains('open')){if(e.key==='Escape')open(false);return}
   if(e.key==='Enter'&&e.target.closest?.('header,#sub'))return;
+  if(e.key===' '&&e.target.matches?.('div[data-k]')){e.preventDefault();return press(e.target.dataset.k)}
   const k=map[e.key]||(/^[\d.:+dhms]$/.test(e.key)?e.key:'');if(k){e.preventDefault();press(k)}});
 
 /* ---------- history ---------- */

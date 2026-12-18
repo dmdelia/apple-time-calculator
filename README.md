@@ -70,7 +70,7 @@ No environment variables are needed. Railway sets `PORT`, and `/health` is used 
     ├── index.html             The whole calculator: layout, styles and logic
     ├── sw.js                  Offline support
     ├── manifest.webmanifest   Home Screen app settings
-    ├── icon.png
+    ├── favicon.svg            Browser tab icon, plus PNG icons for phones
     └── inter.woff2            Font for non-Apple devices
 ```
 
