@@ -6,7 +6,6 @@ A calculator made for time, with a liquid glass look inspired by iOS. Add, subtr
 
 - **Smart input:** `20:00 + 6:30` gives 02:30 the next day. The second value is read as a length.
 - **Live result:** the answer updates while you type.
-- **24-hour bar:** shows where your time falls in the day.
 - **Conversions:** every length also appears in hours, minutes and seconds. Tap one to copy it.
 - **History:** tap a past result to use it again.
 - **Light and dark mode:** follows your device.
