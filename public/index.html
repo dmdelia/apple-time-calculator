@@ -242,7 +242,9 @@ function chips(v){
 
 /* ---------- state ---------- */
 let tk=[],res=null,rep=null,msg='',tmr,adv=!!store.get('timecalc.advanced');
-let hist=(store.get('timecalc.history')||[]).map(x=>({...x,e:x.e.replace(/,/g,"'"),r:x.r.replace(/,/g,"'")}));
+// Saved data that is damaged or from another version is skipped, so it can never stop the app from opening.
+const old=store.get('timecalc.history');
+let hist=(Array.isArray(old)?old:[]).filter(x=>typeof x?.e==='string'&&typeof x.r==='string'&&typeof x.v?.n==='number').map(x=>({...x,e:x.e.replace(/,/g,"'"),r:x.r.replace(/,/g,"'")}));
 const save=()=>store.set('timecalc.state',{tk,res,rep});
 const last=()=>tk.at(-1),cur=()=>last()?.s??'',tail=()=>/[\d.]*$/.exec(cur())[0];
 const need=()=>!last()||!!last().o||last().p==='('; // the next thing has to be a value
@@ -440,8 +442,8 @@ mode(adv);
 const ro=new ResizeObserver(fit);ro.observe($('scr'));
 const start=d=>{
   const s=d?.tk?d:store.get('timecalc.state');
-  if(s?.tk){tk=s.tk;res=s.res;rep=s.rep}
-  draw()};
+  try{if(Array.isArray(s?.tk)){tk=s.tk;res=s.res||null;rep=s.rep||null;expr(tk);if(res)show(res)}draw()}
+  catch{tk=[];res=rep=null;draw();save()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tk,res,rep}));
 hot?.ready?hot.ready(start):start(hot?.data);
 // Offline use, only when the page runs on its own site.
