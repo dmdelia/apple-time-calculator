@@ -44,6 +44,8 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 #top i,#sub i,#list i{font-style:normal;font-size:.85em;margin:0 .3em 0 .06em}
 #big i:last-child,#sub i:last-child,#top i:last-child,#list i:last-child{margin-right:0}
 #big b{font-weight:400;color:var(--say);margin:0 .16em}#top b,#list b{font-weight:500;margin:0 .35em}
+#scr{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#big,#top{cursor:pointer;touch-action:manipulation;transition:opacity .25s}#big:active,#top:active{opacity:.45;transition:none}
 #big.pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(24px) scale(.82);transform-origin:100% 100%;opacity:.2}}
 #big.no{animation:no .32s}@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 #sub{height:44px;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;color:var(--dim);font-size:19px;white-space:nowrap}
@@ -78,7 +80,7 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 </style>
 <main>
 <header><button class="ic gl" id="hb" aria-label="History"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><h1 id="ttl">Time</h1><button class="ic gl" id="cp" aria-label="Copy result"><svg viewBox="0 0 24 24" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H7a3 3 0 0 0-3 3v9a2 2 0 0 0 1 1.7"/></svg></button></header>
-<section id="scr"><div id="top"></div><div id="big"></div><div id="sub" aria-live="polite"></div></section>
+<section id="scr"><div id="top"></div><div id="big" title="Tap to copy"></div><div id="sub" aria-live="polite"></div></section>
 <div id="day"><div id="bar" role="img" aria-label="24-hour bar"></div><div id="hrs"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
 <div id="units"></div>
 <div id="keys"></div>
@@ -267,7 +269,7 @@ addEventListener('touchstart',()=>{},{passive:true}); // lets :active work on iP
 // The glow starts where the finger lands.
 addEventListener('pointerdown',e=>{const b=e.target.closest?.('.gl');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
 $('sub').onclick=e=>{const c=e.target.dataset.c;if(c)copy(c)};
-$('cp').onclick=()=>{let v=res;if(!v)try{v=calc(tk).v}catch{}v?copy(show(v)):(say('Nothing to copy yet'),draw())};
+$('cp').onclick=$('big').onclick=$('top').onclick=()=>{try{navigator.vibrate?.(8)}catch{}let v=res;if(!v)try{v=calc(tk).v}catch{}v?copy(show(v)):(say('Nothing to copy yet'),draw())};
 const map={Enter:'=','=':'=',Backspace:'⌫',Delete:'AC',Escape:'AC','*':'×',x:'×','/':'÷','-':'−','>':'→',ArrowRight:'→',n:'Now',',':'.'};
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey){if(e.key==='c'&&(e.metaKey||e.ctrlKey)&&!String(getSelection()))$('cp').click();return}
