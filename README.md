@@ -6,6 +6,8 @@ A calculator made for time, with a liquid glass look inspired by iOS. Add, subtr
 
 - **Smart input:** `20:00 + 6:30` gives 02:30 the next day. The second value is read as a length.
 - **Live result:** the answer updates while you type.
+- **Live Now:** `20:00 − Now` keeps counting down.
+- **Advanced mode:** dates, time zones, weeks, months and brackets.
 - **Conversions:** every length also appears in hours, minutes and seconds. Tap one to copy it.
 - **History:** tap a past result to use it again.
 - **Light and dark mode:** follows your device.
@@ -24,6 +26,20 @@ A calculator made for time, with a liquid glass look inspired by iOS. Add, subtr
 | `22:30 + 90` | 00:00, next day |
 
 A plain number added to or taken from a time counts as minutes. `→` is worked out first, then `×` and `÷`, then `+` and `−`.
+
+### Advanced mode
+
+| Input | Result |
+| --- | --- |
+| `18.12.2026 + 45` | 01.02.2027 |
+| `18.12.2026 → 24.12.2026` | 6d |
+| `31.01.2027 + 1 mo` | 28.02.2027 |
+| `31.12.2026 − Now` | Live countdown |
+| `20:00 → Tokyo` (from Berlin) | 04:00, next day |
+| `(1h + 30m) × 2` | 3h |
+| `7h 45m × (200)` | 1'550 |
+
+A number in brackets stays a plain number. Times combined with it count as decimal hours, and the result is a plain number too.
 
 ## Keyboard shortcuts
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Time calculator</title>
-<meta name="claude:search" content="A calculator made for time. Add, subtract, multiply and divide hours, minutes and seconds, or find the span between two clock times, including overnight. Round glass keys in grey and amber on black or white, in the style of a phone calculator, with a live result, unit conversions and history. Also: hours calculator, time duration calculator, timesheet calculator.">
+<meta name="claude:search" content="A calculator made for time. Add, subtract, multiply and divide hours, minutes and seconds, or find the span between two clock times, including overnight. Round glass keys in grey and amber on black or white, in the style of a phone calculator, with a live result, unit conversions and history. An advanced mode adds dates, time zones, brackets, weeks and months, and Now counts down live. Also: hours calculator, time duration calculator, timesheet calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#000000">
@@ -21,9 +21,10 @@ button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-main{--g:8.2px;--w:min(100cqw,402px);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--h:100cqh;--big:80px;--fix:232px;
---col:calc((var(--w) - 32px - 3*var(--g))/4);--k:max(30px,min(var(--col),(var(--h) - var(--fix) - var(--top) - var(--bot))/5.54));
+main{--g:8.2px;--w:min(100cqw,402px);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--h:100cqh;--big:80px;--fix:232px;--u:.54;--rows:1;
+--col:calc((var(--w) - 32px - 3*var(--g))/4);--k:max(30px,min(var(--col),(var(--h) - var(--fix) - (var(--rows) - 1)*var(--g) - var(--top) - var(--bot))/(5 + var(--rows)*var(--u))));
 position:relative;width:var(--w);height:100%;margin:auto;padding:calc(8px + var(--top)) 16px calc(18px + var(--bot));display:flex;flex-direction:column;overflow:clip;background:var(--bg)}
+main.adv{--rows:3;--u:.47}#adv{display:none}.adv #adv{display:grid;animation:row .35s cubic-bezier(.2,1.2,.4,1)}@keyframes row{from{opacity:0;transform:translateY(16px)}}
 @container (min-width:560px) and (min-height:600px){main{--h:min(100cqh - 32px,780px);height:var(--h);position:absolute;inset:0;border-radius:48px;box-shadow:0 0 0 1px var(--line),0 30px 80px #0003}body::before{content:"";position:absolute;inset:0;background:var(--out)}}
 @container (max-height:480px){main{--big:44px;--fix:150px}#sub{display:none!important}#scr{min-height:78px!important}}
 /* Glass: a translucent body, a rim that catches light top-left and bottom-right, and light that follows the finger. */
@@ -31,18 +32,22 @@ position:relative;width:var(--w);height:100%;margin:auto;padding:calc(8px + var(
 background:linear-gradient(var(--f),var(--f)) padding-box,linear-gradient(135deg,var(--r1),var(--r2) 32%,var(--r2) 66%,var(--r1)) border-box,linear-gradient(var(--f),var(--f)) border-box;
 box-shadow:light-dark(0 1px 3px #0000001f,0 0 0 #0000);transition:transform .45s cubic-bezier(.2,1.7,.4,1),background-color .2s}
 .gl::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),var(--glow),transparent 75%);opacity:0;transition:opacity .5s}
+@media (hover:hover) and (pointer:fine){.gl:hover::after{opacity:.34;transition-duration:.15s}#sub button:hover{color:var(--ink)}.list button:hover{background:light-dark(#0000000a,#ffffff0f)}}
 .gl:active,.gl.hit{transform:scale(1.07);transition-duration:.09s;z-index:1}
 .gl:active::after,.gl.hit::after{opacity:1;transition-duration:.04s}
 header{display:flex;justify-content:space-between;align-items:center;height:44px;flex:none}
-main>header{position:absolute;top:calc(8px + var(--top));left:16px;z-index:1}
+main>header{position:absolute;top:calc(8px + var(--top));left:16px;z-index:1;gap:8px}
+#md[aria-pressed=true]{color:var(--say)}
 .ic{width:44px;height:44px;display:grid;place-items:center}
 .ic svg{width:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
 #scr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;min-height:152px;padding:0 6px}
-#top{color:var(--dim);font-size:22px;height:30px;margin-left:56px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#top{color:var(--dim);font-size:22px;height:30px;margin-left:104px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 #big{display:block;width:100%;font-weight:300;font-size:var(--big);height:calc(var(--big) + 10px);line-height:calc(var(--big) + 10px);white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;letter-spacing:var(--trk);font-kerning:normal}
 #big::-webkit-scrollbar,#top::-webkit-scrollbar,#sub::-webkit-scrollbar{display:none}
 #big i{font-style:normal;font-size:.5em;font-weight:400;margin:0 .36em 0 .07em;letter-spacing:0}
 #top i,#sub i,#list i{font-style:normal;font-size:.85em;margin:0 .3em 0 .06em}
+#big *{pointer-events:none}
+#sub sup,#zl sup,#top sup{font-size:.7em;margin-left:.2em;line-height:0}
 #big sup{font-size:.28em;font-weight:500;color:var(--dim);line-height:0;vertical-align:1.75em;margin-left:.2em;letter-spacing:0}
 #big i:last-child,#sub i:last-child,#top i:last-child,#list i:last-child{margin-right:0}
 #big b{font-weight:400;color:var(--say);margin:0 .16em}#top b,#list b{font-weight:500;margin:0 .35em}
@@ -52,244 +57,385 @@ main{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #big.no{animation:no .32s}@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 #sub{height:32px;display:flex;align-items:center;justify-content:flex-end;gap:18px;color:var(--dim);font-size:17px;white-space:nowrap;margin-bottom:10px;overflow:hidden}
 #sub button{flex:none;height:32px;color:inherit}#sub button:active{color:var(--ink)}
-#units,#keys{flex:none;display:grid;gap:var(--g);width:100%}
-#units,#keys{grid-template-columns:repeat(4,minmax(0,1fr))}
-#units{margin-bottom:var(--g)}
-#units .gl{display:grid;place-items:center;height:calc(var(--k)*.54);font-size:calc(var(--k)*.215);font-weight:600}
+#units,#keys{display:grid}#adv,#units,#keys{flex:none;gap:var(--g);width:100%}
+#adv,#units,#keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+#adv,#units{margin-bottom:var(--g)}
+#adv .gl,#units .gl{display:grid;place-items:center;height:calc(var(--k)*var(--u));font-size:calc(var(--k)*.215);font-weight:600}
 #keys .gl{height:var(--k);font-size:calc(var(--k)*.455);font-weight:600;line-height:1;display:grid;place-items:center}
 .gl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer;touch-action:manipulation}
+#dt{-webkit-appearance:none;appearance:none;font-size:16px}#dt::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 [role=button]{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #keys .f{--f:var(--fn)}#keys [data-k=AC]{font-size:calc(var(--k)*.37)}
 #keys .o{--f:var(--op);--r1:light-dark(#ffd68a,#ffe566);--r2:light-dark(#ffb53d,#ffc21f);color:#fff}
 #keys .o.on{--f:#fff;color:#e08600}
 #keys svg{width:calc(var(--k)*.56);fill:none;stroke:currentColor;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;display:block}
 #keys .f svg{width:calc(var(--k)*.44);stroke-width:2.2}
-#hist{position:absolute;inset:calc(60px + var(--top)) 8px 8px;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--line);box-shadow:inset 1px 1px 1px var(--r1),0 20px 60px #0005;border-radius:38px;display:flex;flex-direction:column;padding:0 16px;transform:translateY(104%);visibility:hidden;transition:transform .5s cubic-bezier(.25,1.12,.4,1),visibility .5s}
-#hist.open{transform:none;visibility:visible}
-#hist.drag{transition:none}
-#grab{flex:none;margin:0 -16px;padding:0 16px 4px;touch-action:none;cursor:grab}#hist.drag #grab{cursor:grabbing}
-#grab::before{content:"";display:block;width:38px;height:5px;margin:8px auto 5px;border-radius:3px;background:light-dark(#0004,#fff6);transition:width .2s}#hist.drag #grab::before{width:48px}
-#hist header button{height:44px;padding:0 17px;font-size:16px;font-weight:600;--f:light-dark(#fff8,#fff2)}#hist h2{font-size:17px;font-weight:600;margin:0}
-#list{flex:1;overflow-y:auto;margin:8px 0 0;padding:0 0 16px;list-style:none}
-#list button{width:100%;text-align:right;padding:13px 6px;border-bottom:1px solid var(--line);font-size:30px;font-weight:300;letter-spacing:-.02em;overflow-wrap:anywhere}
-#list small{display:block;color:light-dark(#4c4c50,#c4c4ca);font-size:16px;letter-spacing:0}
-#list p{text-align:center;margin-top:30%}
+.sheet{position:absolute;inset:calc(60px + var(--top)) 8px 8px;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--line);box-shadow:inset 1px 1px 1px var(--r1),0 20px 60px #0005;border-radius:38px;display:flex;flex-direction:column;padding:0 16px;transform:translateY(104%);visibility:hidden;transition:transform .5s cubic-bezier(.25,1.12,.4,1),visibility .5s}
+.sheet.open{transform:none;visibility:visible}
+.sheet.drag{transition:none}
+.grab{flex:none;margin:0 -16px;padding:0 16px 4px;touch-action:none;cursor:grab}.sheet.drag .grab{cursor:grabbing}
+.grab::before{content:"";display:block;width:38px;height:5px;margin:8px auto 5px;border-radius:3px;background:light-dark(#0004,#fff6);transition:width .2s}.sheet.drag .grab::before{width:48px}
+.sheet header button{height:44px;padding:0 17px;font-size:16px;font-weight:600;--f:light-dark(#fff8,#fff2)}.sheet h2{font-size:17px;font-weight:600;margin:0}
+.list{flex:1;overflow-y:auto;margin:8px 0 0;padding:0 0 16px;list-style:none}
+.list button{width:100%;text-align:right;padding:13px 6px;border-bottom:1px solid var(--line);font-size:30px;font-weight:300;letter-spacing:-.02em;overflow-wrap:anywhere}
+.list small{display:block;color:light-dark(#4c4c50,#c4c4ca);font-size:16px;letter-spacing:0}
+.list p{text-align:center;margin-top:30%}
+#zq{flex:none;height:40px;margin:4px 0 0;padding:0 16px;border:0;border-radius:20px;background:light-dark(#0001,#fff2);color:var(--ink);font:inherit;outline:0;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}
+#zq::placeholder{color:light-dark(#55555a,#c4c4ca)}
+#zl button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-size:19px;font-weight:400;letter-spacing:0;padding:10px 6px;min-height:58px}
+#zl small{font-size:14px}#zl em{font-style:normal;font-size:26px;font-weight:300;white-space:nowrap}
+#zone header{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}#zf{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#zone .done{grid-column:3;justify-self:end}#zone h2{grid-column:2}
+[hidden]{display:none!important}
 </style>
-<main>
-<header><button class="ic gl" id="hb" aria-label="History"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button></header>
+<main id="app">
+<header><button class="ic gl" id="hb" aria-label="History"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="ic gl" id="md" aria-label="Advanced" aria-pressed="false"><svg viewBox="0 0 24 24" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7.5h6M9 12.5h.01M12 12.5h.01M15 12.5h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01"/></svg></button></header>
 <section id="scr"><div id="top"></div><div id="big"></div><div id="sub" aria-live="polite"></div></section>
+<div id="adv"></div>
 <div id="units"></div>
 <div id="keys"></div>
-<section id="hist" aria-label="History" inert><div id="grab"><header><button class="gl" id="clr">Clear</button><h2>History</h2><button class="gl" id="done">Done</button></header></div><ul id="list"></ul></section>
+<section class="sheet" id="hist" aria-label="History" inert><div class="grab"><header><button class="gl" id="clr">Clear</button><h2>History</h2><button class="gl done">Done</button></header></div><ul class="list" id="list"></ul></section>
+<section class="sheet" id="zone" aria-label="Time zone" inert><div class="grab"><header><button class="gl" id="zf"></button><h2 id="zt"></h2><button class="gl done">Done</button></header></div><input id="zq" type="search" placeholder="Search" aria-label="Search cities" autocomplete="off" autocorrect="off" spellcheck="false"><ul class="list" id="zl"></ul></section>
 </main>
 <script>{
-const $=i=>document.getElementById(i),DAY=86400,U={d:86400,h:3600,m:60,s:1},OPS='→÷×−+';
+const $=i=>document.getElementById(i),DAY=86400,U={M:2592000,w:604800,d:86400,h:3600,m:60,s:1},OPS='→÷×−+';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-
-/* ---------- time maths ----------
-   A value is {k:'dur'|'time'|'num', n, span?}. dur and time count seconds.
-   span = {from,len} is the stretch of the day drawn on the bar. */
 const bad=m=>{throw new Error(m)};
+
+/* ---------- values ----------
+   {k,n} with k = 'dur' (seconds), 'time' (seconds of a day, may run past it), 'date' (seconds since 1970,
+   as read off a calendar, no time zone), 'mon' (calendar months) or 'num'.
+   Flags: days = show the length in days, live = depends on the current time, raw = bracketed plain number. */
+const nowSec=()=>{const d=new Date;return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+const civil=(y,m,d)=>Date.UTC(y,m,d)/1000;
+const today=()=>{const d=new Date;return civil(d.getFullYear(),d.getMonth(),d.getDate())};
+const isDate=s=>/^\d{1,2}\.\d{1,2}\.\d{0,4}$/.test(s);
 function parse(t){
   if(t.v)return t.v;
+  if(t.now)return{k:'time',n:nowSec(),live:true};
+  if(t.today)return{k:'date',n:today()};
   const s=t.s;
-  if(s.includes(':')){const[h,m,c]=s.split(':').map(x=>+x||0);return{k:h>23?'dur':'time',n:h*3600+m*60+(c||0)}}
-  if(/[dhms]/.test(s)){
-    let n=0,last='';
-    for(const[,x,u]of s.matchAll(/([\d.]+)([dhms]?)/g)){const w=u||{d:'h',h:'m',m:'s'}[last];n+=(+x||0)*U[w];last=w}
-    return{k:'dur',n}
-  }
+  if(isDate(s)){
+    let[d,m,y]=s.split('.');
+    if(y.length===1||y.length===3)bad('year');
+    y=!y?new Date().getFullYear():y.length===2?2000+ +y:+y;
+    const n=civil(y,m-1,+d),c=new Date(n*1000);
+    if(c.getUTCDate()!=d||c.getUTCMonth()!=m-1)bad('date');
+    return{k:'date',n}}
+  if(s.includes(':')){const[h,m]=s.split(':').map(x=>+x||0);return{k:h>23?'dur':'time',n:h*3600+m*60}}
+  if(s.endsWith('M'))return{k:'mon',n:parseFloat(s)};
+  if(/[wdhms]/.test(s)){
+    let n=0,l='';
+    for(const[,x,u]of s.matchAll(/([\d.]+)([wdhms]?)/g)){const w=u||{w:'d',d:'h',h:'m',m:'s'}[l];n+=(+x||0)*U[w];l=w}
+    return{k:'dur',n,days:/[wd]/.test(s)}}
   return{k:'num',n:+s||0}
 }
-// Readings: the same typed value can be a clock time or a length, depending on where it stands.
+// The same typed value can be a clock time or a length, depending on where it stands.
 // The first value decides; whatever is added to it, taken off it or scaled is a length.
-const len=(v,note)=>{
-  if(v.k==='num'){note.push(`${+v.n.toFixed(6)} as minutes`);return{k:'dur',n:v.n*60}}
-  if(v.k==='time'){note.push(`${hm(v.n)} as ${dur(v.n)}`);return{k:'dur',n:v.n}}
-  return v};
-const clock=(v,note)=>{
-  if(v.k==='time')return v;
-  const n=v.k==='num'?v.n*3600:v.n;
-  if(n<0||n>=DAY)bad('Clock times run from 0:00 to 23:59');
-  note.push(`${show(v)} as ${hm(n)}`);return{k:'time',n}};
-function apply(a,o,b,note){
-  if(o==='→'){a=clock(a,note);b=clock(b,note);const len=(((b.n-a.n)%DAY)+DAY)%DAY;return{k:'dur',n:len,span:{from:a.n,len}}}
-  if(o==='×'){
-    if(a.k==='time')a=len(a,note);if(b.k==='time')b=len(b,note);
-    if(a.k==='dur'&&b.k==='dur')bad('Multiply by a plain number');
-    return{k:a.k==='dur'||b.k==='dur'?'dur':'num',n:a.n*b.n}}
-  if(o==='÷'){
-    if(a.k==='time')a=len(a,note);if(b.k==='time')b=len(b,note);
-    if(!b.n)bad('Can’t divide by zero');
-    if(a.k==='num'&&b.k==='dur')a=len(a,note);
-    return{k:a.k==='dur'&&b.k==='num'?'dur':'num',n:a.n/b.n}}
-  if(a.k==='num'&&b.k==='num')return{k:'num',n:o==='+'?a.n+b.n:a.n-b.n};
-  if(a.k==='time'&&b.k==='time'&&o==='−')return{k:'dur',n:a.n-b.n,span:{from:b.n,len:a.n-b.n}};
-  if(a.k!=='time')a=len(a,note);
-  b=len(b,note);
-  const n=o==='+'?a.n+b.n:a.n-b.n;
-  return{k:a.k,n,span:a.k==='time'?{from:Math.min(a.n,n),len:Math.abs(b.n)}:undefined}
+const len=v=>v.k==='num'?{k:'dur',n:v.n*60}:v.k==='time'?{k:'dur',n:v.n}:v.k==='dur'?v:bad('length');
+const clock=v=>{if(v.k==='time')return v;if(v.raw||v.k!=='num'&&v.k!=='dur')bad('clock');const n=v.k==='num'?v.n*3600:v.n;return n>=0&&n<DAY?{k:'time',n}:bad('clock')};
+const moment=v=>v.k==='date'?v:v.live?{k:'date',n:today()+v.n}:bad('date');
+const hours=v=>v.k==='num'?v.n:v.k==='dur'||v.k==='time'?v.n/3600:bad('number');
+function addMonths(v,q){
+  if(!Number.isInteger(q))bad('month');
+  const c=new Date(v.n*1000),y=c.getUTCFullYear(),m=c.getUTCMonth()+q,end=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  return{k:'date',n:civil(y,m,Math.min(c.getUTCDate(),end))+((v.n%DAY)+DAY)%DAY}}
+function apply(a,o,b){
+  const live=!!(a.live||b.live),sum=(x,y)=>o==='+'?x+y:x-y;
+  if(o==='÷'&&!b.n&&b.k!=='date')bad('zero');
+  if(o==='→'){
+    if(a.k==='date'||b.k==='date')return{k:'dur',n:moment(b).n-moment(a).n,days:true,live};
+    return{k:'dur',n:(((clock(b).n-clock(a).n)%DAY)+DAY)%DAY,live}}
+  // A bracketed number stays a plain number: times turn into decimal hours and so does the result.
+  if(a.raw||b.raw){const x=hours(a),y=hours(b);return{k:'num',raw:true,live,n:o==='×'?x*y:o==='÷'?x/y:sum(x,y)}}
+  if(a.k==='date'||b.k==='date'){
+    if(o==='×'||o==='÷')bad('date');
+    if(o==='−'&&(b.k==='date'||b.live))return{k:'dur',n:moment(a).n-moment(b).n,days:true,live};
+    if(b.k==='date')[a,b]=[b,a];
+    if(a.k!=='date'||b.k==='date')bad('date');
+    if(b.k==='mon')return addMonths(a,o==='+'?b.n:-b.n);
+    return{k:'date',n:sum(a.n,b.k==='num'?b.n*DAY:len(b).n)}}
+  if(a.k==='mon'||b.k==='mon'){
+    if((o==='+'||o==='−')&&a.k===b.k)return{k:'mon',n:sum(a.n,b.n)};
+    if(o==='×'&&(a.k==='num'||b.k==='num'))return{k:'mon',n:a.n*b.n};
+    if(o==='÷'&&b.k==='num')return{k:'mon',n:a.n/b.n};
+    bad('month')}
+  const days=a.days||b.days;
+  if(o==='×'||o==='÷'){
+    if(a.k==='time')a=len(a);if(b.k==='time')b=len(b);
+    if(o==='×')return a.k==='dur'&&b.k==='dur'?bad('times'):{k:a.k==='dur'||b.k==='dur'?'dur':'num',n:a.n*b.n,days,live};
+    if(a.k==='num'&&b.k==='dur')a=len(a);
+    return{k:a.k==='dur'&&b.k==='num'?'dur':'num',n:a.n/b.n,days,live}}
+  if(a.k==='num'&&b.k==='num')return{k:'num',n:sum(a.n,b.n)};
+  if(a.k==='time'&&b.k==='time'&&o==='−')return{k:'dur',n:a.n-b.n,live};
+  if(a.k!=='time')a=len(a);
+  return{k:a.k,n:sum(a.n,len(b).n),days,live}
 }
+// Brackets first, then a city, then →, then × and ÷, then + and −.
 function calc(tk){
-  const note=[];let x=tk.map(t=>t.o||parse(t));
-  if(typeof x.at(-1)==='string')x.pop();
-  for(const set of['→','×÷','+−'])for(let i=1;i<x.length;)
-    if(set.includes(x[i]))x.splice(i-1,3,apply(x[i-1],x[i],x[i+1],note));else i+=2;
-  if(x[0]&&!Number.isFinite(x[0].n))bad('That’s too large');
-  return{v:x[0],note:note[0]}
+  let i=0;
+  const group=()=>{
+    const x=[];
+    while(i<tk.length){const t=tk[i++];
+      if(t.p===')')break;
+      if(t.p==='('){const v=group();x.push(v.k==='num'?{...v,raw:true}:v)}
+      else if(t.z)x.push(toZone(x.pop(),t));
+      else x.push(t.o||parse(t))}
+    if(typeof x.at(-1)==='string')x.pop();
+    if(!x.length)bad('empty');
+    for(const set of['→','×÷','+−'])for(let j=1;j<x.length;)
+      if(set.includes(x[j]))x.splice(j-1,3,apply(x[j-1],x[j],x[j+1]));else j+=2;
+    return x[0]};
+  const v=group();
+  if(!Number.isFinite(v.n)||v.k==='date'&&Math.abs(v.n)>2e11)bad('size');
+  return v
 }
 
-/* ---------- formatting (plain text; units are styled by deco) ---------- */
+/* ---------- time zones ---------- */
+const HOME=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',fmts={};
+// Seconds that a zone is ahead of UTC at a given moment, summer time included.
+function offset(z,ms){
+  const f=fmts[z]??=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+  const p={};for(const x of f.formatToParts(ms))p[x.type]=+x.value;
+  return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)/1000-Math.floor(ms/1000)}
+function toZone(v,t){
+  const from=v.live?HOME:t.from||HOME;
+  if(v.k!=='date')v=clock(v);
+  const base=v.k==='date'?0:Math.floor((Date.now()/1000+offset(from,Date.now()))/DAY)*DAY,here=base+v.n;
+  let utc=here-offset(from,here*1000);utc=here-offset(from,utc*1000);
+  return{k:v.k,n:utc+offset(t.z,utc*1000)-base,live:v.live}}
+const CITIES=`Europe/Berlin|Berlin|Germany;Europe/London|London|United Kingdom;America/New_York|New York|United States;America/Los_Angeles|Los Angeles|United States;America/Chicago|Chicago|United States;Asia/Tokyo|Tokyo|Japan;Asia/Dubai|Dubai|United Arab Emirates;Asia/Singapore|Singapore|Singapore;Asia/Ho_Chi_Minh|Ho Chi Minh City|Vietnam;Asia/Bangkok|Bangkok|Thailand;Asia/Shanghai|Beijing|China;Asia/Hong_Kong|Hong Kong|China;Asia/Seoul|Seoul|South Korea;Asia/Kolkata|Mumbai|India;Asia/Kolkata|Delhi|India;Asia/Karachi|Karachi|Pakistan;Asia/Jakarta|Jakarta|Indonesia;Asia/Manila|Manila|Philippines;Australia/Sydney|Sydney|Australia;Australia/Perth|Perth|Australia;Pacific/Auckland|Auckland|New Zealand;Pacific/Honolulu|Honolulu|United States;America/Denver|Denver|United States;America/Toronto|Toronto|Canada;America/Vancouver|Vancouver|Canada;America/Mexico_City|Mexico City|Mexico;America/Sao_Paulo|São Paulo|Brazil;America/Argentina/Buenos_Aires|Buenos Aires|Argentina;America/Bogota|Bogotá|Colombia;Europe/Paris|Paris|France;Europe/Madrid|Madrid|Spain;Europe/Rome|Rome|Italy;Europe/Lisbon|Lisbon|Portugal;Europe/Zurich|Zurich|Switzerland;Europe/Vienna|Vienna|Austria;Europe/Amsterdam|Amsterdam|Netherlands;Europe/Warsaw|Warsaw|Poland;Europe/Stockholm|Stockholm|Sweden;Europe/Athens|Athens|Greece;Europe/Kiev|Kyiv|Ukraine;Europe/Istanbul|Istanbul|Türkiye;Europe/Moscow|Moscow|Russia;Asia/Jerusalem|Jerusalem|;Asia/Riyadh|Riyadh|Saudi Arabia;Africa/Cairo|Cairo|Egypt;Africa/Lagos|Lagos|Nigeria;Africa/Johannesburg|Johannesburg|South Africa;Africa/Nairobi|Nairobi|Kenya;UTC|UTC|`.split(';').map(x=>{const[z,c,l]=x.split('|');return{z,c,l}});
+const EVERY=[...CITIES,...(Intl.supportedValuesOf?.('timeZone')||[]).filter(z=>z.includes('/')&&!CITIES.some(c=>c.z===z)).map(z=>({z,c:z.split('/').pop().replace(/_/g,' '),l:z.split('/')[0]}))];
+const homeCity=CITIES.find(c=>c.z===HOME)?.c||HOME.split('/').pop().replace(/_/g,' ');
+
+/* ---------- formatting (units are single letters here; deco styles them, plain spells them out) ---------- */
 const nf=(n,d=2)=>n.toLocaleString('en-US',{maximumFractionDigits:d}).replace('-','−').replace(/,/g,"'");
 const p2=n=>String(n).padStart(2,'0');
-function dur(n,days){
+function dur(n,days,secs){
   const g=n<0?'−':'';n=Math.round(Math.abs(n)*100)/100;
   const d=days?Math.floor(n/DAY):0;n-=d*DAY;
   const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=Math.round((n%60)*100)/100;
-  return g+([d&&nf(d)+'d',h&&nf(h)+'h',m&&m+'m',s&&s+'s'].filter(Boolean).join(' ')||'0m')
+  return g+([d&&nf(d)+'d',h&&nf(h)+'h',m&&m+'m',(s||secs)&&s+'s'].filter(Boolean).join(' ')||(days?'0d':'0m'))
 }
 function hm(n){n=Math.round(n);n=((n%DAY)+DAY)%DAY;const s=n%60;return p2(Math.floor(n/3600))+':'+p2(Math.floor(n%3600/60))+(s?':'+p2(s):'')}
-const show=v=>v.k==='dur'?dur(v.n):v.k==='time'?hm(v.n):nf(v.n,8);
-const tok=t=>t.o?` ${t.o} `:t.v?show(t.v):t.s.replace(/([dhms])(?=.)/g,'$1 ');
+const minute=v=>v.live&&v.k!=='dur'&&v.k!=='num'?{...v,n:Math.floor(v.n/60)*60}:v; // the clock shows whole minutes
+function show(v){
+  v=minute(v);
+  if(v.k==='dur')return dur(v.live?Math.round(v.n):v.n,v.days,v.live);
+  if(v.k==='time')return hm(v.n);
+  if(v.k==='mon')return nf(v.n)+'M';
+  if(v.k==='date'){const c=new Date(v.n*1000);return`${p2(c.getUTCDate())}.${p2(c.getUTCMonth()+1)}.${c.getUTCFullYear()}`+(v.n%DAY?' '+hm(v.n):'')}
+  return nf(v.n,v.live?2:v.raw?4:8)}
+const shift=v=>{const o=v.k==='time'?Math.floor(Math.round(minute(v).n)/DAY):0;return o?`<sup>${o>0?'+':'−'}${Math.abs(o)}</sup>`:''};
+const tok=t=>t.o?` ${t.o} `:t.p||(t.z?`${t.from?' '+t.f:''} → ${t.c}`:t.v?show(t.v):t.now?'Now':t.today?'Today':t.s.replace(/([Mwdhms])(?=.)/g,'$1 '));
 const expr=tk=>tk.map(tok).join('');
-const deco=s=>s.replace(/[dhms]/g,'<i>$&</i>').replace(/ ([→÷×−+]) /g,'<b>$1</b>').replace(/<\/i> /g,'</i>');
+const LONG={M:'mo',w:'wk'};
+const plain=s=>s.replace(/(\d)([Mw])(?![a-z])/g,(_,n,u)=>n+' '+LONG[u]);
+const deco=s=>s.replace(/(\d)([Mwdhms])(?![a-zA-Z])/g,(_,n,u)=>`${n}<i>${LONG[u]||u}</i>`).replace(/ ([→÷×−+]) /g,'<b>$1</b>').replace(/<\/i> /g,'</i>');
+function chips(v){
+  if(v.live)return[];
+  if(v.k==='date'){const c=new Date(v.n*1000),th=new Date(c);th.setUTCDate(c.getUTCDate()+3-(c.getUTCDay()+6)%7);
+    return[c.toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'}),'Week '+Math.ceil(((th-Date.UTC(th.getUTCFullYear(),0,1))/864e5+1)/7)]}
+  if(v.k!=='dur')return[];
+  const a=Math.abs(v.n),hr=nf(v.n/3600,3)+' hr',mi=nf(v.n/60,2)+' min';
+  return a<DAY?[hr,mi,nf(v.n)+' sec']:v.days&&a>=U.w?[nf(v.n/U.w)+' wk',hr,mi]:[nf(v.n/DAY)+' days',hr,mi]}
 
 /* ---------- state ---------- */
-let tk=[],res=null,hist=(store.get('timecalc.history')||[]).map(x=>({...x,e:x.e.replace(/,/g,"'"),r:x.r.replace(/,/g,"'")})),msg='',tmr,rep=null;
-const last=()=>tk.at(-1),cur=()=>last()&&last().s!==undefined?last().s:'';
-const tail=()=>/[\d.]*$/.exec(cur())[0];
-// Why a key can't be used right now; '' means it can.
-function why(k){
+let tk=[],res=null,rep=null,msg='',tmr,adv=!!store.get('timecalc.advanced');
+let hist=(store.get('timecalc.history')||[]).map(x=>({...x,e:x.e.replace(/,/g,"'"),r:x.r.replace(/,/g,"'")}));
+const save=()=>store.set('timecalc.state',{tk,res,rep});
+const last=()=>tk.at(-1),cur=()=>last()?.s??'',tail=()=>/[\d.]*$/.exec(cur())[0];
+const need=()=>!last()||!!last().o||last().p==='('; // the next thing has to be a value
+const depth=()=>tk.reduce((n,t)=>n+(t.p==='('?1:t.p===')'?-1:0),0);
+const ticking=()=>tk.some(t=>t.now);
+const freeze=v=>{const{k,n,days,raw}=minute(v);return{k,n,days,raw}};
+// Whether a key makes sense right now.
+function can(k){
   const s=res?'':cur(),time=s.includes(':'),t=res?'':tail();
   if(/\d/.test(k)){
-    if(!res&&last()?.v)return'';
-    if(time){const g=s.split(':').at(-1);return g.length>1?'That time is complete':''}
-    if(s.endsWith('s'))return'Seconds are the last unit';
-    return t.length>8?'That’s enough digits':''}
-  if(k==='.')return time?'Clock times take no decimals':t.includes('.')?'Already a decimal':s.endsWith('s')?'Seconds are the last unit':'';
+    if(res||!s)return res||!last()?.z;
+    if(isDate(s))return s.split('.')[2].length<4;
+    if(time)return s.split(':')[1].length<2;
+    return!/[sM]$/.test(s)&&t.length<9}
+  if(k==='.'){
+    if(/^\d{1,2}\.\d{1,2}$/.test(s)){const[d,m]=s.split('.');return d>0&&d<32&&m>0&&m<13}
+    return!isDate(s)&&!time&&!t.includes('.')&&!/[sM]$/.test(s)&&(res||!last()?.z)}
   if(U[k]){
-    if(time)return k==='h'&&/^\d+:\d\d$/.test(s)?'':'Tap hr to make this a length';
-    if(!/\d/.test(t))return'Type a number first';
-    const u=/[dhms](?=[\d.]*$)/.exec(s);return u&&U[u[0]]<=U[k]?'Go from large units to small':''}
-  if(k===':'){
-    if(/^\d{1,2}$/.test(s))return'';
-    if(/^\d{3,4}$/.test(s))return+s.slice(-2)<60?'':'Minutes go up to 59';
-    return/^\d+:\d\d$/.test(s)?'':'Type the hour first'}
-  if(OPS.includes(k))return tk.length?'':'Type a time first';
-  if(k==='=')return tk.filter(t=>!t.o).length>1||res&&rep?'':'Nothing to work out yet';
-  if(k==='⌫'||k==='AC')return tk.length?'':'Already clear';
-  return''
+    if(isDate(s))return false;
+    if(time)return k==='h'&&/^\d+:\d\d$/.test(s);
+    if(!/\d/.test(t))return false;
+    if(k==='M')return s===t;
+    const u=/[wdhms](?=[\d.]*$)/.exec(s);return!u||U[u[0]]>U[k]}
+  if(k===':')return/^\d{1,2}$/.test(s)||/^\d{3,4}$/.test(s)&&+s.slice(-2)<60;
+  if(OPS.includes(k))return tk.length>0&&last().p!=='(';
+  if(k===')')return!res&&depth()>0&&!need();
+  if(k==='=')return res?!!rep:tk.filter(t=>!t.o&&!t.p).length>1;
+  if(k==='⌫'||k==='AC')return tk.length>0;
+  return true
 }
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 function say(m){msg=m;clearTimeout(tmr);tmr=setTimeout(()=>{msg='';draw()},2200)}
 function bump(c){const b=$('big');b.classList.remove('pop','no');void b.offsetWidth;b.classList.add(c)}
+const no=()=>{bump('no');buzz([12,40,12])};
+// Puts a finished value (Now, Today, a date, a result) where the next value belongs, or swaps the last one.
+function put(t){
+  if(res){tk=[];res=null}
+  if(last()?.p===')')tk.push({o:'×'});
+  if(!need()){if(last().z)tk.pop();tk.pop()}
+  tk.push(t)}
+function add(c){
+  if(res){tk=[];res=null}
+  if(last()?.p===')')tk.push({o:'×'});
+  if(need())tk.push({s:''});else if(last().s===undefined)tk[tk.length-1]={s:''};
+  const t=last();t.s=(t.s==='0'&&/\d/.test(c)?'':t.s)+c}
+function equals(){
+  let t=res?[{v:freeze(res)},...rep]:[...tk];
+  while(t.at(-1)?.o||t.at(-1)?.p==='(')t.pop();
+  try{
+    const r=calc(t);tk=t;res=r;
+    const[o,v]=t.slice(-2);rep=o?.o&&!v.p&&!v.z?[o,v]:null;
+    hist.unshift({e:expr(t),r:show(r),v:freeze(r)});hist.length=Math.min(hist.length,60);store.set('timecalc.history',hist);
+    draw();bump('pop');save()
+  }catch(e){say(e.message==='zero'?'Undefined':'Error');draw();bump('no')}}
 function press(k){
   const b=document.querySelector(`[data-k="${k}"]`);
   if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)}
-  const w=why(k);
-  if(w){bump('no');try{navigator.vibrate?.([12,40,12])}catch{}return}
-  try{navigator.vibrate?.(8)}catch{}
-  msg='';
-  const add=c=>{if(res){tk=[];res=null}if(!last()||last().o)tk.push({s:''});else if(last().v)tk[tk.length-1]={s:''};const t=last();t.s=(t.s==='0'&&/\d/.test(c)?'':t.s)+c};
+  if(k==='Date')return;
+  if(!can(k))return no();
+  if(k==='Zone')return openZone();
+  buzz(8);msg='';
+  if(k==='=')return equals();
   if(/\d/.test(k))add(!res&&cur().endsWith(':')&&k>5?'0'+k:k);
   else if(k==='.')add(/\d/.test(res?'':tail())?'.':'0.');
   else if(U[k]){if(!res&&cur().includes(':')){const[a,b]=cur().split(':');last().s=+b?`${+a}h${+b}m`:`${+a}h`}else add(k)}
   else if(k===':'){if(/^\d{3,4}$/.test(cur()))last().s=cur().slice(0,-2)+':'+cur().slice(-2);else add(':')}
-  else if(k==='Now'){const d=new Date,s=p2(d.getHours())+':'+p2(d.getMinutes());if(res){tk=[];res=null}if(last()&&!last().o)tk.pop();tk.push({s})}
-  else if(OPS.includes(k)){if(res){tk=[{v:{k:res.k,n:res.n}}];res=null}if(last().o)tk.pop();tk.push({o:k})}
-  else if(k==='AC'){tk=[];res=null;rep=null}
-  else if(k==='⌫'){if(res)res=null;else{const t=last();if(t.s&&t.s.length>1)t.s=t.s.slice(0,-1);else tk.pop()}}
-  else if(k==='='){
-    const t=res?[{v:{k:res.k,n:res.n}},...rep]:last().o?tk.slice(0,-1):tk;
-    try{const r=calc(t);tk=t;rep=t.slice(-2);res=r.v;
-      hist.unshift({e:expr(t),r:show(res),v:{k:res.k,n:res.n}});hist.length=Math.min(hist.length,60);store.set('timecalc.history',hist);
-      draw();bump('pop');return save()
-    }catch(e){say(e.message.includes('zero')?'Undefined':'Error');draw();bump('no');return}
-  }
+  else if(k==='Now')put({now:1});
+  else if(k==='Today')put({today:1});
+  else if(k==='('){if(res){tk=[{v:freeze(res)}];res=null}if(!need())tk.push({o:'×'});tk.push({p:'('})}
+  else if(k===')')tk.push({p:')'});
+  else if(OPS.includes(k)){if(res){tk=[{v:freeze(res)}];res=null}if(last().o)tk.pop();tk.push({o:k})}
+  else if(k==='AC'){tk=[];res=rep=null}
+  else if(k==='⌫'){if(res)res=null;else{const t=last();if(t.s?.length>1)t.s=t.s.slice(0,-1);else tk.pop()}}
   draw();save()
 }
-const save=()=>store.set('timecalc.state',{tk,res,rep});
 
 /* ---------- drawing ---------- */
 function fit(){const b=$('big');b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize);
   if(b.scrollWidth>b.clientWidth)f=Math.max(32,Math.floor(f*b.clientWidth/b.scrollWidth)-1);
-  b.style.fontSize=f+'px';b.scrollLeft=1e5;$('top').scrollLeft=1e5}
-const chips=v=>v.k==='dur'?[nf(v.n/3600,3)+' hr',nf(v.n/60,2)+' min',nf(v.n)+' sec']:[];
+  b.style.fontSize=f+'px';b.scrollLeft=1e5;
+  const t=$('top');t.style.fontSize='';if(t.scrollWidth>t.clientWidth)t.style.fontSize=Math.max(15,Math.floor(22*t.clientWidth/t.scrollWidth))+'px';t.scrollLeft=1e5}
 function draw(){
   let live=null;
+  if(res&&ticking())try{res=calc(tk)}catch{}
   if(!res&&tk.length)try{live=calc(tk)}catch{}
-  $('top').innerHTML=res?deco(expr(tk)):'';
-  $('big').innerHTML=deco(res?show(res):expr(tk).trimEnd()||'0')||'0';
-  if(!res&&last()?.o)$('big').innerHTML=deco(expr(tk));
+  const e=expr(tk);
+  $('top').innerHTML=res?deco(e):'';
+  $('big').innerHTML=res?deco(show(res))+shift(res):deco(last()?.o?e:e.trimEnd())||'0';
   const sub=$('sub');
-  const o=res?.k==='time'?Math.floor(Math.round(res.n)/DAY):0;
-  if(o)$('big').insertAdjacentHTML('beforeend',`<sup>${o>0?'+':'−'}${Math.abs(o)}</sup>`);
   if(msg)sub.textContent=msg;
   else if(res)sub.innerHTML=chips(res).map(c=>`<button data-c="${c}">${c}</button>`).join('');
-  else sub.innerHTML=live&&tk.length>2&&!last().o?`<span>${deco(show(live.v))}</span>`:'';
+  else sub.innerHTML=live&&!last().o&&(tk.length>2||tk.some(t=>t.now||t.today||t.z))?`<span>${deco(show(live))}${shift(live)}</span>`:'';
   for(const b of keys)b.classList.toggle('on',!res&&last()?.o===b.dataset.k);
   fit()
 }
+setInterval(()=>{if(ticking()&&!document.hidden)draw()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 async function copy(s){try{await navigator.clipboard.writeText(s);say('Copied')}catch{say('Copying isn’t allowed here')}draw()}
 
 /* ---------- keys ---------- */
 const svg=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-const pic={'⌫':svg('M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5'),'→':svg('M4 12h16M14 6l6 6-6 6'),'÷':svg('M4 12h16M12 5.5v.01M12 18.5v.01'),'×':svg('M6 6l12 12M18 6 6 18'),'−':svg('M4 12h16'),'+':svg('M4 12h16M12 4v16'),'=':svg('M5 8.5h14M5 15.5h14'),h:'hr',m:'min',s:'sec'};
-const nm={h:'hours',m:'minutes',s:'seconds',':':'clock time','→':'until','÷':'divide','×':'multiply','−':'minus','+':'plus','=':'equals','⌫':'delete',AC:'all clear',Now:'current time'};
+const pic={'⌫':svg('M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5'),'→':svg('M4 12h16M14 6l6 6-6 6'),'÷':svg('M4 12h16M12 5.5v.01M12 18.5v.01'),'×':svg('M6 6l12 12M18 6 6 18'),'−':svg('M4 12h16'),'+':svg('M4 12h16M12 4v16'),'=':svg('M5 8.5h14M5 15.5h14'),h:'hr',m:'min',s:'sec',d:'day',w:'wk',M:'mo'};
+const nm={h:'hours',m:'minutes',s:'seconds',d:'days',w:'weeks',M:'months',':':'clock time','→':'until','÷':'divide','×':'multiply','−':'minus','+':'plus','=':'equals','⌫':'delete',AC:'all clear',Now:'current time',Zone:'time zone','(':'open bracket',')':'close bracket'};
 // Haptics. Android has navigator.vibrate. iPhone (Safari 17.4+) only ticks when a finger lands on a
 // native switch, so there each key holds an invisible one. A switch can't sit inside a <button>,
 // so those keys are elements with the button role.
 const tick='switch' in HTMLInputElement.prototype&&navigator.maxTouchPoints>0;
 const el=tick?'div role="button" tabindex="0"':'button',sw=tick?'<input type="checkbox" switch tabindex="-1" aria-hidden="true">':'';
-const key=k=>`<${el} data-k="${k}" class="gl ${(OPS+'=').includes(k)&&k!=='→'?'o':/^[\d:.]$/.test(k)?'':'f'}" aria-label="${nm[k]||k}"><span>${pic[k]||k}</span>${sw}</${el.split(' ')[0]}>`;
-$('units').innerHTML=['h','m','s','Now'].map(key).join('');
-$('keys').innerHTML='⌫ AC → ÷ 7 8 9 × 4 5 6 − 1 2 3 + : 0 . ='.split(' ').map(key).join('');
+const key=k=>k==='Date'?'<div class="gl f" data-k="Date"><span>Date</span><input type="date" id="dt" aria-label="Pick a date" min="1000-01-01" max="9999-12-31"></div>'
+  :`<${el} data-k="${k}" class="gl ${(OPS+'=').includes(k)&&k!=='→'?'o':/^[\d:.]$/.test(k)?'':'f'}" aria-label="${nm[k]||k}"><span>${pic[k]||k}</span>${sw}</${el.split(' ')[0]}>`;
+const row=(id,ks)=>{$(id).innerHTML=ks.split(' ').map(key).join('');$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)}};
+row('adv','( ) Date Zone M w d Today');row('units','h m s Now');row('keys','⌫ AC → ÷ 7 8 9 × 4 5 6 − 1 2 3 + : 0 . =');
 const keys=[...document.querySelectorAll('[data-k]')];
-$('units').onclick=$('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+// The Date key is the device's own date picker; each change swaps the date in the sum.
+$('dt').onchange=()=>{const[y,m,d]=$('dt').value.split('-');if(!(y>=1000))return;put({s:`${d}.${m}.${y}`});draw();save();if(!navigator.maxTouchPoints)$('dt').blur()};
+$('dt').onblur=()=>$('dt').value='';
+function mode(on){adv=on;$('app').classList.toggle('adv',on);$('md').setAttribute('aria-pressed',on);store.set('timecalc.advanced',on)}
+$('md').onclick=()=>{buzz(8);mode(!adv)};
 addEventListener('touchstart',()=>{},{passive:true}); // lets :active work on iPhone
-// The glow starts where the finger lands.
-addEventListener('pointerdown',e=>{const b=e.target.closest?.('.gl');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
+// The glow sits under the finger, or follows the mouse.
+for(const ev of['pointerdown','pointermove'])addEventListener(ev,e=>{if(ev==='pointermove'&&e.pointerType!=='mouse')return;const b=e.target.closest?.('.gl');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')});
 $('sub').onclick=e=>{const c=e.target.dataset.c;if(c)copy(c)};
-const copyNow=$('big').onclick=$('top').onclick=()=>{try{navigator.vibrate?.(8)}catch{}let v=res;if(!v)try{v=calc(tk).v}catch{}if(v)copy(show(v))};
-const map={Enter:'=','=':'=',Backspace:'⌫',Delete:'AC',Escape:'AC','*':'×',x:'×','/':'÷','-':'−','>':'→',ArrowRight:'→',n:'Now',',':'.'};
+const copyNow=$('big').onclick=$('top').onclick=()=>{buzz(8);let v=res;if(!v)try{v=calc(tk)}catch{}if(v)copy(plain(show(v)))};
+const map={Enter:'=','=':'=',Backspace:'⌫',Delete:'AC',Escape:'AC','*':'×',x:'×','/':'÷','-':'−','>':'→',ArrowRight:'→',n:'Now',t:'Today',',':'.'};
 addEventListener('keydown',e=>{
+  if(e.target.matches?.('#zq,#dt')&&e.key!=='Escape')return;
+  const s=document.querySelector('.sheet.open');
+  if(s){if(e.key==='Escape')sheet(s,false);return}
   if(e.metaKey||e.ctrlKey||e.altKey){if(e.key==='c'&&(e.metaKey||e.ctrlKey)&&!String(getSelection()))copyNow();return}
-  if($('hist').classList.contains('open')){if(e.key==='Escape')open(false);return}
   if(e.key==='Enter'&&e.target.closest?.('header,#sub'))return;
   if(e.key===' '&&e.target.matches?.('div[data-k]')){e.preventDefault();return press(e.target.dataset.k)}
-  const k=map[e.key]||(/^[\d.:+dhms]$/.test(e.key)?e.key:'');if(k){e.preventDefault();press(k)}});
+  const k=map[e.key]||(/^[\d.:+dhmswM()]$/.test(e.key)?e.key:'');if(k){e.preventDefault();press(k)}});
 
-/* ---------- history ---------- */
-function open(on){
-  if(on)$('list').innerHTML=hist.map((h,i)=>`<li><button data-i="${i}"><small>${deco(h.e)}</small>${deco(h.r)}</button></li>`).join('')||'<p>No History</p>';
-  $('hist').classList.toggle('open',on);$('hist').inert=!on;$(on?'done':'hb').focus({preventScroll:true})}
-$('hb').onclick=()=>open(!$('hist').classList.contains('open'));$('done').onclick=()=>open(false);
-// Drag the top of the sheet down to close it. It follows the finger and springs back on a short pull.
-{const s=$('hist'),g=$('grab');let y0=null,dy=0,y1=0,t1=0,vy=0,on=false;
-g.onpointerdown=e=>{if(e.button)return;y0=y1=e.clientY;t1=e.timeStamp;dy=vy=0;on=false};
-addEventListener('pointermove',e=>{
-  if(y0===null)return;
-  dy=e.clientY-y0;
-  if(!on){if(Math.abs(dy)<6)return;on=true;g.setPointerCapture(e.pointerId);s.classList.add('drag')}
-  if(e.timeStamp>t1){vy=.6*(e.clientY-y1)/(e.timeStamp-t1)+.4*vy;y1=e.clientY;t1=e.timeStamp}
-  s.style.transform=`translateY(${dy>0?dy:-Math.sqrt(-dy)}px)`});
-const end=e=>{
-  if(y0===null)return;y0=null;if(!on)return;
-  if(e.timeStamp-t1>90)vy=0; // held still before letting go
-  s.classList.remove('drag');void s.offsetWidth;s.style.transform='';
-  if(e.type==='pointerup'&&(dy>s.offsetHeight*.3||dy>20&&vy>.5))open(false);
-  setTimeout(()=>on=false)};
-addEventListener('pointerup',end);addEventListener('pointercancel',end);
-g.addEventListener('click',e=>{if(on){e.stopPropagation();e.preventDefault()}},true)}
-$('clr').onclick=()=>{hist=[];store.set('timecalc.history',hist);open(true)};
+/* ---------- sheets ---------- */
+function sheet(s,on){
+  for(const x of document.querySelectorAll('.sheet'))if(x!==s||!on){x.classList.remove('open');x.inert=true}
+  if(on){s.inert=false;s.classList.add('open');s.querySelector('.done').focus({preventScroll:true})}
+  else if(s.contains(document.activeElement))document.activeElement.blur()}
+// Drag the top of a sheet down to close it. It follows the finger and springs back on a short pull.
+for(const s of document.querySelectorAll('.sheet')){const g=s.querySelector('.grab');let y0=null,dy=0,y1=0,t1=0,vy=0,on=false;
+  s.querySelector('.done').onclick=()=>sheet(s,false);
+  g.onpointerdown=e=>{if(e.button)return;y0=y1=e.clientY;t1=e.timeStamp;dy=vy=0;on=false};
+  addEventListener('pointermove',e=>{
+    if(y0===null)return;
+    dy=e.clientY-y0;
+    if(!on){if(Math.abs(dy)<6)return;on=true;g.setPointerCapture(e.pointerId);s.classList.add('drag')}
+    if(e.timeStamp>t1){vy=.6*(e.clientY-y1)/(e.timeStamp-t1)+.4*vy;y1=e.clientY;t1=e.timeStamp}
+    s.style.transform=`translateY(${dy>0?dy:-Math.sqrt(-dy)}px)`});
+  const end=e=>{
+    if(y0===null)return;y0=null;if(!on)return;
+    if(e.timeStamp-t1>90)vy=0; // held still before letting go
+    s.classList.remove('drag');void s.offsetWidth;s.style.transform='';
+    if(e.type==='pointerup'&&(dy>s.offsetHeight*.3||dy>20&&vy>.5))sheet(s,false);
+    setTimeout(()=>on=false)};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  g.addEventListener('click',e=>{if(on){e.stopPropagation();e.preventDefault()}},true)}
+
+/* history */
+function openHist(){
+  $('list').innerHTML=hist.map((h,i)=>`<li><button data-i="${i}"><small>${deco(h.e)}</small>${deco(h.r)}</button></li>`).join('')||'<p>No History</p>';
+  sheet($('hist'),true)}
+$('hb').onclick=()=>$('hist').classList.contains('open')?sheet($('hist'),false):openHist();
+$('clr').onclick=()=>{hist=[];store.set('timecalc.history',hist);openHist()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=hist[b.dataset.i].v;
-  // After an operator the old result fills the next slot; otherwise it starts a new sum.
-  if(res||!last()?.o)tk=[];res=null;tk.push({v});draw();save();open(false)};
+  // After an operator or bracket the old result fills the next slot; otherwise it starts a new sum.
+  if(res||!need())tk=[];res=null;tk.push({v});draw();save();sheet($('hist'),false)};
+
+/* time zones: pick the city to convert to; the button top left changes the city the time is in */
+let zv=null,zf=null,picking=false;
+function openZone(){
+  try{zv=res||(need()?parse({now:1}):last().p?bad('zone'):parse(last().z?tk.at(-2):last()));if(zv.k!=='date')zv=clock(zv)}catch{return no()}
+  buzz(8);zf=null;picking=false;$('zq').value='';zones();$('zl').scrollTop=0;sheet($('zone'),true)}
+function zones(){
+  const q=$('zq').value.trim().toLowerCase(),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const hit=q?EVERY.filter(c=>norm(c.c+' '+c.l+' '+c.z).includes(norm(q))).slice(0,60):CITIES;
+  $('zt').textContent=picking?'Time is in':show(zv);
+  $('zf').hidden=!!zv.live;$('zf').textContent=picking?'Back':zf?.c||homeCity;
+  $('zl').innerHTML=hit.map(c=>{const r=toZone(zv,{z:c.z,from:zf?.z});return`<li><button data-z="${c.z}" data-c="${c.c}"><span>${c.c}<small>${c.l}</small></span>${picking?'':`<em>${show(r)}${shift(r)}</em>`}</button></li>`}).join('')||'<p>No Results</p>'}
+$('zq').oninput=zones;
+$('zf').onclick=()=>{picking=!picking;$('zq').value='';zones();$('zl').scrollTop=0};
+$('zl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{z,c}=b.dataset;
+  if(picking){zf=z===HOME&&c===homeCity?null:{z,c};picking=false;$('zq').value='';zones();$('zl').scrollTop=0;return}
+  if(res){tk=[{v:freeze(res)}];res=null}
+  if(need())tk.push({now:1});else if(last().z)tk.pop();
+  tk.push({z,c,...(zf&&{from:zf.z,f:zf.c})});
+  sheet($('zone'),false);
+  if(tk.length===2)equals();else{draw();save()}};
 
 /* ---------- start ---------- */
 // As a Home Screen app, iOS can report a page shorter than the screen and leave a dead strip at the bottom.
 const full=()=>{const d=document.documentElement,gap=screen.height-innerHeight;
   d.style.height=navigator.standalone&&innerWidth===screen.width&&gap>0&&gap<90?screen.height+'px':''};
 full();addEventListener('resize',full);
+mode(adv);
 const ro=new ResizeObserver(fit);ro.observe($('scr'));
 const start=d=>{
   const s=d?.tk?d:store.get('timecalc.state');
