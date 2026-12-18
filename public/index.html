@@ -44,7 +44,7 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 #top i,#sub i,#list i{font-style:normal;font-size:.85em;margin:0 .3em 0 .06em}
 #big i:last-child,#sub i:last-child,#top i:last-child,#list i:last-child{margin-right:0}
 #big b{font-weight:400;color:var(--say);margin:0 .16em}#top b,#list b{font-weight:500;margin:0 .35em}
-#scr{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #big,#top{cursor:pointer;touch-action:manipulation;transition:opacity .25s}#big:active,#top:active{opacity:.45;transition:none}
 #big.pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(24px) scale(.82);transform-origin:100% 100%;opacity:.2}}
 #big.no{animation:no .32s}@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
@@ -70,8 +70,11 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 :is(#keys,#units) span{transition:opacity .2s}
 #keys svg{width:calc(var(--k)*.56);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block}
 #keys .f svg{width:calc(var(--k)*.44);stroke-width:2.2}
-#hist{position:absolute;inset:calc(60px + var(--top)) 8px 8px;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--line);box-shadow:inset 1px 1px 1px var(--r1),0 20px 60px #0005;border-radius:38px;display:flex;flex-direction:column;padding:12px 16px 0;transform:translateY(104%);visibility:hidden;transition:transform .5s cubic-bezier(.25,1.12,.4,1),visibility .5s}
+#hist{position:absolute;inset:calc(60px + var(--top)) 8px 8px;background:var(--sheet);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--line);box-shadow:inset 1px 1px 1px var(--r1),0 20px 60px #0005;border-radius:38px;display:flex;flex-direction:column;padding:0 16px;transform:translateY(104%);visibility:hidden;transition:transform .5s cubic-bezier(.25,1.12,.4,1),visibility .5s}
 #hist.open{transform:none;visibility:visible}
+#hist.drag{transition:none}
+#grab{flex:none;margin:0 -16px;padding:0 16px 4px;touch-action:none;cursor:grab}#hist.drag #grab{cursor:grabbing}
+#grab::before{content:"";display:block;width:38px;height:5px;margin:8px auto 5px;border-radius:3px;background:light-dark(#0004,#fff6);transition:width .2s}#hist.drag #grab::before{width:48px}
 #hist header button{height:44px;padding:0 17px;font-size:16px;font-weight:600;--f:light-dark(#fff8,#fff2)}#hist h2{font-size:17px;font-weight:600;margin:0}
 #list{flex:1;overflow-y:auto;margin:8px 0 0;padding:0 0 16px;list-style:none}
 #list button{width:100%;text-align:right;padding:13px 6px;border-bottom:1px solid var(--line);font-size:30px;font-weight:300;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -84,7 +87,7 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 <div id="day"><div id="bar" role="img" aria-label="24-hour bar"></div><div id="hrs"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
 <div id="units"></div>
 <div id="keys"></div>
-<section id="hist" aria-label="History" inert><header><button class="gl" id="clr">Clear</button><h2>History</h2><button class="gl" id="done">Done</button></header><ul id="list"></ul></section>
+<section id="hist" aria-label="History" inert><div id="grab"><header><button class="gl" id="clr">Clear</button><h2>History</h2><button class="gl" id="done">Done</button></header></div><ul id="list"></ul></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),DAY=86400,U={d:86400,h:3600,m:60,s:1},OPS='→÷×−+';
@@ -144,7 +147,7 @@ function calc(tk){
 }
 
 /* ---------- formatting (plain text; units are styled by deco) ---------- */
-const nf=(n,d=2)=>n.toLocaleString('en-US',{maximumFractionDigits:d}).replace('-','−');
+const nf=(n,d=2)=>n.toLocaleString('en-US',{maximumFractionDigits:d}).replace('-','−').replace(/,/g,"'");
 const p2=n=>String(n).padStart(2,'0');
 function dur(n,days){
   const g=n<0?'−':'';n=Math.round(Math.abs(n)*100)/100;
@@ -159,7 +162,7 @@ const expr=tk=>tk.map(tok).join('');
 const deco=s=>s.replace(/[dhms]/g,'<i>$&</i>').replace(/ ([→÷×−+]) /g,'<b>$1</b>').replace(/<\/i> /g,'</i>');
 
 /* ---------- state ---------- */
-let tk=[],res=null,hist=store.get('timecalc.history')||[],msg='',tmr,rep=null;
+let tk=[],res=null,hist=(store.get('timecalc.history')||[]).map(x=>({...x,e:x.e.replace(/,/g,"'"),r:x.r.replace(/,/g,"'")})),msg='',tmr,rep=null;
 const last=()=>tk.at(-1),cur=()=>last()&&last().s!==undefined?last().s:'';
 const tail=()=>/[\d.]*$/.exec(cur())[0];
 // Why a key can't be used right now; '' means it can.
@@ -282,7 +285,24 @@ addEventListener('keydown',e=>{
 function open(on){
   if(on)$('list').innerHTML=hist.map((h,i)=>`<li><button data-i="${i}"><small>${deco(h.e)}</small>${deco(h.r)}</button></li>`).join('')||'<p>Your calculations will appear here.</p>';
   $('hist').classList.toggle('open',on);$('hist').inert=!on;$(on?'done':'hb').focus({preventScroll:true})}
-$('hb').onclick=()=>open(true);$('done').onclick=()=>open(false);
+$('hb').onclick=()=>open(!$('hist').classList.contains('open'));$('done').onclick=()=>open(false);
+// Drag the top of the sheet down to close it. It follows the finger and springs back on a short pull.
+{const s=$('hist'),g=$('grab');let y0=null,dy=0,y1=0,t1=0,vy=0,on=false;
+g.onpointerdown=e=>{if(e.button)return;y0=y1=e.clientY;t1=e.timeStamp;dy=vy=0;on=false};
+addEventListener('pointermove',e=>{
+  if(y0===null)return;
+  dy=e.clientY-y0;
+  if(!on){if(Math.abs(dy)<6)return;on=true;g.setPointerCapture(e.pointerId);s.classList.add('drag')}
+  if(e.timeStamp>t1){vy=.6*(e.clientY-y1)/(e.timeStamp-t1)+.4*vy;y1=e.clientY;t1=e.timeStamp}
+  s.style.transform=`translateY(${dy>0?dy:-Math.sqrt(-dy)}px)`});
+const end=e=>{
+  if(y0===null)return;y0=null;if(!on)return;
+  if(e.timeStamp-t1>90)vy=0; // held still before letting go
+  s.classList.remove('drag');void s.offsetWidth;s.style.transform='';
+  if(e.type==='pointerup'&&(dy>s.offsetHeight*.3||dy>20&&vy>.5))open(false);
+  setTimeout(()=>on=false)};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+g.addEventListener('click',e=>{if(on){e.stopPropagation();e.preventDefault()}},true)}
 $('clr').onclick=()=>{hist=[];store.set('timecalc.history',hist);open(true)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=hist[b.dataset.i].v;
   // After an operator the old result fills the next slot; otherwise it starts a new sum.
