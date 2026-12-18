@@ -34,7 +34,13 @@ const server = http.createServer((req, res) => {
   if (url === '/health') return res.end('ok');
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
   const file = files.get(url);
-  if (!file) return res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+  if (!file) {
+    // There is only one page, so any other address goes to it. Missing images, scripts and the like stay a 404.
+    if (/\.(js|css|map|json|webmanifest|png|jpe?g|svg|ico|woff2?|txt|xml)$/i.test(url)) {
+      return res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+    }
+    return res.writeHead(302, { Location: '/', 'Cache-Control': 'no-cache' }).end();
+  }
   const gz = file.gzip && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
   const body = gz ? file.gzip : file.body;
   res.writeHead(200, {
